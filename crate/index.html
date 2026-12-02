@@ -103,6 +103,19 @@ ul.list{list-style:none;margin:0;padding:0}
 input[type=range]{padding:0;border:0;background:none;height:44px;accent-color:var(--acc)}
 .set label b{color:var(--ink);font-weight:600}
 summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.dhead{display:flex;align-items:center;gap:10px;margin:6px 0 12px}.dhead h2{font-size:24px;font-weight:800}.dhead .note{flex:1}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dc{background:var(--panel);border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.dc.on{border-color:var(--acc)}
+.dc .dpick{padding:0;border:0;border-radius:0;min-height:0;display:block;position:relative;width:100%;background:#000}
+.dc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.dnow{position:absolute;left:6px;top:6px;background:var(--acc);color:#1b0f0b;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.dc .tt{padding:8px 10px;font-size:13px;line-height:1.3;flex:1}
+.dc .tt b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.dc .tt span{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dbtn{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.dbtn button{border:0;border-radius:0;background:none;flex-direction:column;gap:0;font-size:12px;min-height:52px}
+.dbtn .h{color:var(--hard)}.dbtn .d{color:var(--drop)}
 label.ck{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-top:10px}
 label.ck input{width:20px;height:20px;flex:none}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -128,7 +141,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.2 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.3 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -151,6 +164,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <button id="prev" aria-label="Previous"><svg class="i" viewBox="0 0 24 24"><path d="M19 20 9 12l10-8zM5 19V5"/></svg></button>
     <button id="pp" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="ppath" d="M7 4v16l13-8z"/></svg></button>
     <button id="next" aria-label="Next"><svg class="i" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8zM19 5v14"/></svg></button>
+    <button id="later" aria-label="Later: back to the backlog" title="Later: back to the backlog"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></button>
   </div>
   <div class="sec"><h3>This round <small id="rinfo"></small></h3><div class="strip" id="strip"></div></div>
 </section>
@@ -195,6 +209,12 @@ label.ck input{width:20px;height:20px;flex:none}
   <div class="grid" id="dgrid" style="margin-top:14px"></div>
 </section>
 
+<section class="view" id="v-duel">
+  <div class="dhead"><h2>Duel</h2><span class="note" id="dinfo"></span><button class="ghost" id="dclose" aria-label="Close duel"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div id="duelBody"></div>
+  <div class="note" style="margin-top:14px">The two songs play in turn, whole songs, and don’t count toward the play limit. Keep one and it moves to Hard keeps; drop one and it goes to the drop log. The other song stays for a new pair. Tap a cover to hear that one now.</div>
+</section>
+
 <section class="view" id="v-log">
   <div class="sec" style="margin-top:6px"><h3>Drop log <small id="lcount"></small></h3></div>
   <div id="dlog"></div>
@@ -228,12 +248,13 @@ label.ck input{width:20px;height:20px;flex:none}
     <label class="ck"><input type="checkbox" data-k="announce"> Chime and say this before a song’s last play</label>
     <label>Announcement<input data-k="annText" type="text" maxlength="140"></label>
     <div class="brow"><button id="annTest">Test announcement</button></div>
+    <label class="ck"><input type="checkbox" data-k="autoSplit"> Split long videos into songs when their description lists timestamps (same length limit as “remember position”, 5 min if that’s off)</label>
     <label class="ck"><input type="checkbox" data-k="keepAlive"> Resume if the player gets paused in the background</label>
     <label class="ck"><input type="checkbox" data-k="lockCtl"> Lock-screen controls (next / pause from the notification)</label>
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.2 · 2026-12-02</div>
+    <div class="note">Crate v2.3 · 2026-12-02</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -251,7 +272,7 @@ label.ck input{width:20px;height:20px;flex:none}
 <script>
 {
 const KEY='crate.v1';
-const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,resumeMin:5,pick:'newest',block:'cover, karaoke, nightcore, sped up, slowed, reverb, 8d, reaction, lyrics, tutorial, instrumental, live',announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[],subs:[]};
+const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,resumeMin:5,autoSplit:true,pick:'newest',block:'cover, karaoke, nightcore, sped up, slowed, reverb, 8d, reaction, lyrics, tutorial, instrumental, live',announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[],subs:[]};
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(JSON.parse(JSON.stringify(DEF)),S||{});
@@ -261,8 +282,10 @@ function writeNow(){clearTimeout(saveT);if(!dirty)return;try{localStorage.setIte
 const save=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(writeNow,250)};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const th=(id,q='mqdefault')=>'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/'+q+'.jpg';
-const yurl=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);
+/* split parts have ids like VIDEOID@startSeconds */
+const vidOf=id=>String(id).split('@')[0];
+const th=(id,q='mqdefault')=>'https://i.ytimg.com/vi/'+encodeURIComponent(vidOf(id))+'/'+q+'.jpg';
+const yurl=id=>{const s=String(id).split('@')[1];return'https://www.youtube.com/watch?v='+encodeURIComponent(vidOf(id))+(s?'&t='+(+s)+'s':'')};
 const eff=it=>it.plays+S.settings.bonus*(it.soft+(it.sdrop||0));
 const all=()=>Object.values(S.items);
 const ok=id=>S.items[id]&&S.items[id].status==='active';
@@ -290,13 +313,13 @@ function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){
  else it.status=it.soft>0?'keep':'ignore';
  it.retiredAt=Date.now();if(!(cur()&&cur().id===it.id))replaceSlot(it.id);toast('“'+short(it.t)+'” '+(it.status==='dropped'?'auto-dropped (soft drops, no soft keep)':'moved to '+(it.status==='keep'?'Keep suggestions':'Ignore')),true)}}
 /* artist key: "Artist - Song" titles win over the channel name (labels, compilations); Topic channels use the channel */
-function artistKey(it){const parts=(it.t||'').split(/\s+[-–—|]\s+/);const raw=parts.length>1?parts[0]:cleanName(it.c);
+function artistKey(it){const parts=(it.chap||it.t||'').split(/\s+[-–—|]\s+/);const raw=parts.length>1?parts[0]:cleanName(it.c);
  return (raw.toLowerCase().split(/\s+(?:feat\.?|ft\.?|x|&|and)\s+|,\s*/)[0].replace(/[^\p{L}\p{N}]+/gu,' ').trim())||(it.c||'').toLowerCase()}
 const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
 function wpick(arr,wf){let tot=0;const w=arr.map(x=>{const v=wf(x);tot+=v;return v});let r=Math.random()*tot,k=0;while(k<arr.length-1&&(r-=w[k])>0)k++;return k}
 /* fill a round: each pick is themed with probability max(artist, description); the distance mixes both by their ratio */
-function fill(q,n){const st=S.settings,a=(+st.gArt||0)/100,b=(+st.gDesc||0)/100,c=Math.max(a,b);
- const pool=all().filter(i=>i.status==='active'&&!q.includes(i.id)),pw=i=>1/(1+eff(i));
+function fill(q,n,excl){const st=S.settings,a=(+st.gArt||0)/100,b=(+st.gDesc||0)/100,c=Math.max(a,b);
+ const pool=all().filter(i=>i.status==='active'&&!q.includes(i.id)&&!(excl&&excl.has(i.id))),pw=i=>1/(1+eff(i));
  while(n-->0&&pool.length){let k;
   if(q.length&&c>0&&Math.random()<c){const mem=q.map(id=>S.items[id]).filter(Boolean),ak={};mem.forEach(m=>{const x=artistKey(m);ak[x]=(ak[x]||0)+1});
    let cen=null;if(b>0){const vs=mem.map(m=>EMB.map.get(m.id)).filter(Boolean);if(vs.length){cen=new Float32Array(vs[0].length);for(const v of vs)for(let i=0;i<v.length;i++)cen[i]+=v[i];const nr=Math.sqrt(dot(cen,cen))||1;for(let i=0;i<cen.length;i++)cen[i]/=nr}}
@@ -313,7 +336,7 @@ function newRound(first){const st=S.settings,size=Math.max(1,+st.round||10);let 
  q=q.slice(0,size);q=fill(q,size-q.length);
  S.queue=q;S.pos=0;if(!first)S.roundNo++;save()}
 /* keep the round at full length: put a new pick (following the theme sliders) into the slot of a song that left */
-function replaceSlot(id){const i=S.queue.indexOf(id);if(i<0)return null;const rest=S.queue.filter((x,j)=>j!==i&&ok(x));const got=fill(rest.slice(),1).find(x=>!rest.includes(x));if(!got)return null;S.queue[i]=got;save();return got}
+function replaceSlot(id,exclSelf){const i=S.queue.indexOf(id);if(i<0)return null;const rest=S.queue.filter((x,j)=>j!==i&&ok(x));const got=fill(rest.slice(),1,exclSelf?new Set([id]):null).find(x=>!rest.includes(x));if(!got)return null;S.queue[i]=got;save();return got}
 function ensureQueue(){if(!S.queue.some(ok))newRound(!S.queue.length);if(!ok(S.queue[S.pos])){const p=S.queue.findIndex(ok);S.pos=p<0?0:p}}
 const cur=()=>S.items[S.queue[S.pos]];
 
@@ -327,25 +350,37 @@ function stash(){if(!ready||!loadedId)return;const it=S.items[loadedId];if(!it||
 let player=null,ready=false,started=false,counted=false,preview=null,userPaused=false,playing=false,pendingLoad=false;
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1,origin:location.origin},
  events:{onReady:()=>{ready=true;if(pendingLoad){load();stuckCheck()}},onStateChange:onState,onError:onErr}})};
-function load(){renderPlay();const it=preview||cur();if(!started)return;if(!it){stopAll();return}
+const duelIt=()=>duel&&S.items[duel[duel.side]]||null;
+let loadSeq=0,endSeq=-1;
+function load(){renderPlay();const it=duelIt()||preview||cur();if(!started)return;if(!it){stopAll();return}
  if(!ready){pendingLoad=true;return}pendingLoad=false;counted=false;userPaused=false;stash();loadedId=null;
- const go=()=>{if((preview||cur())!==it)return;loadedId=it.id;const r=preview?0:resumeAt(it);player.loadVideoById(r?{videoId:it.id,startSeconds:r}:it.id);if(r)toast('Resuming at '+fmtT(r));setMedia(it)};const key=it.id+':'+it.plays;
- if(!preview&&S.settings.announce&&it.status==='active'&&eff(it)+1>=(+S.settings.max||10)&&annFor!==key){annFor=key;setMedia(it);announce(go)}else go();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
+ const go=()=>{if((duelIt()||preview||cur())!==it)return;loadedId=it.id;loadSeq++;const o={videoId:vidOf(it.id)};
+  if(it.s!=null){o.startSeconds=it.s;if(it.e)o.endSeconds=it.e}else{const r=(preview||duel)?0:resumeAt(it);if(r){o.startSeconds=r;toast('Resuming at '+fmtT(r))}}
+  player.loadVideoById(o);setMedia(it)};const key=it.id+':'+it.plays;
+ if(!preview&&!duel&&S.settings.announce&&it.status==='active'&&eff(it)+1>=(+S.settings.max||10)&&annFor!==key){annFor=key;setMedia(it);announce(go)}else go();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
 function stopAll(){if(ready)player.stopVideo();playing=false;renderPP()}
-function next(){if(!preview&&cur()&&!ok(cur().id))replaceSlot(cur().id);preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
+function next(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}
+ if(!preview&&cur()&&!ok(cur().id))replaceSlot(cur().id);preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
  if(p<0){newRound(false);p=S.queue.findIndex(ok)}S.pos=Math.max(p,0);save();load()}
-function prev(){if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}if(ready)player.seekTo(0,true)}
+function prev(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}if(ready)player.seekTo(0,true)}
 function onState(e){const s=e.data;playing=s===1;renderPP();
  if(s===1&&navigator.mediaSession)navigator.mediaSession.playbackState='playing';
  if(s===2&&document.hidden&&S.settings.keepAlive&&!userPaused&&!announcing)setTimeout(()=>{if(!userPaused&&player.getPlayerState()===2)player.playVideo()},400);
- if(s===0){const li=loadedId&&S.items[loadedId];if(li&&li.resume){li.resume=0;save()}loadedId=null;if(preview){preview=null;load();return}countIt();next()}}
-function onErr(e){const it=preview||cur();if(preview){toast('That video can’t be embedded');preview=null;return load()}
+ if(s===0)endOnce()}
+/* a song ended: from YouTube's event, or our own check at a split part's end time; handled once per load */
+function endOnce(){if(endSeq===loadSeq)return;endSeq=loadSeq;try{player.stopVideo()}catch(e){}
+ const li=loadedId&&S.items[loadedId];if(li&&li.resume){li.resume=0;save()}loadedId=null;
+ if(duel){duel.side=duel.side==='a'?'b':'a';load();renderDuel();return}
+ if(preview){preview=null;load();return}countIt();next()}
+function onErr(e){if(duel){const x=duelIt();if(x){x.status='bad';x.err=e.data}save();toast('Unplayable, skipped');return newPair()}const it=preview||cur();if(preview){toast('That video can’t be embedded');preview=null;return load()}
  if(it){it.status='bad';it.err=e.data;toast('Unplayable, skipped: '+short(it.t));if(replaceSlot(it.id)){save();return load()}}save();next()}
-function countIt(){const it=cur();if(!it||counted||preview)return;counted=true;it.plays++;it.last=Date.now();checkRetire(it);save();renderPlay()}
+function countIt(){const it=cur();if(!it||counted||preview||duel)return;counted=true;it.plays++;it.last=Date.now();checkRetire(it);save();renderPlay()}
 setInterval(()=>{if(!ready||!started)return;let t=0,d=0;try{t=player.getCurrentTime()||0;d=player.getDuration()||0}catch(e){}
- $('#prog i').style.width=d?Math.min(100,t/d*100)+'%':'0';
- const li=!preview&&loadedId&&S.items[loadedId];if(li&&d>0&&player.getPlayerState&&player.getPlayerState()===1){if(!li.d){li.d=Math.round(d);save()}if(isLong(li)&&t>5){li.resume=t;if(Date.now()-lastSave>10000){lastSave=Date.now();save()}}}
- if(!preview&&!counted&&player.getPlayerState&&player.getPlayerState()===1&&t>=Math.min(+S.settings.countAfter||30,d>0?d*.5:1e9))countIt()},1000);
+ const li=loadedId&&S.items[loadedId],seg=!!(li&&li.s!=null),ps=player.getPlayerState?player.getPlayerState():-1,t0=seg?li.s:0,dd=seg?((li.e||d)-li.s):d,rt=t-t0;
+ $('#prog i').style.width=dd>0?Math.max(0,Math.min(100,rt/dd*100))+'%':'0';
+ if(seg&&li.e&&ps===1&&t>=li.e-.3){endOnce();return}
+ if(li&&!seg&&!preview&&!duel&&d>0&&ps===1){if(!li.d){li.d=Math.round(d);save()}if(isLong(li)&&t>5){li.resume=t;if(Date.now()-lastSave>10000){lastSave=Date.now();save()}}}
+ if(!preview&&!duel&&!counted&&ps===1&&rt>=Math.min(+S.settings.countAfter||30,dd>0?dd*.5:1e9))countIt()},1000);
 function pause(){userPaused=true;if(ready)player.pauseVideo();if(sil)sil.pause();if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}
 function resume(){if(!started)return start();userPaused=false;if(ready)player.playVideo();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
 
@@ -368,18 +403,20 @@ function makeSilent(){const sr=8000,n=sr*2,b=new ArrayBuffer(44+n*2),v=new DataV
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;return a}
 function setMedia(it){if(!('mediaSession' in navigator)||!S.settings.lockCtl)return;
- try{navigator.mediaSession.metadata=new MediaMetadata({title:it.t||it.id,artist:it.c||'',album:preview?'Preview':'Crate · round '+S.roundNo,artwork:[{src:th(it.id,'hqdefault'),sizes:'480x360',type:'image/jpeg'}]})}catch(e){}}
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:it.t||it.id,artist:it.c||'',album:duel?'Duel':preview?'Preview':'Crate · round '+S.roundNo,artwork:[{src:th(it.id,'hqdefault'),sizes:'480x360',type:'image/jpeg'}]})}catch(e){}}
 if('mediaSession' in navigator){const h={play:resume,pause:pause,nexttrack:next,previoustrack:prev};for(const k in h){try{navigator.mediaSession.setActionHandler(k,h[k])}catch(e){}}}
 let ytLoaded=false;
 function loadYT(){if(ytLoaded)return;ytLoaded=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytLoaded=false;toast('Couldn’t load the YouTube player. Are you offline?')};document.head.appendChild(s)}
 function stuckCheck(){setTimeout(()=>{if(!ready||userPaused)return;const s=player.getPlayerState();if(s===-1||s===5){$('#art').classList.add('video');$('#vbtn span').textContent='Cover';toast('Your browser wants one tap: press play on the video')}},3500)}
-function start(){loadYT();started=true;embedAll();$('#startov').style.display='none';if(S.settings.lockCtl&&!sil)sil=makeSilent();ensureQueue();load()}
+function ensureStarted(){if(started)return;loadYT();started=true;embedAll();$('#startov').style.display='none';if(S.settings.lockCtl&&!sil)sil=makeSilent()}
+function start(){ensureStarted();ensureQueue();load()}
 
 /* ---------- actions ---------- */
 function act(kind,id){id=id||(preview?preview.id:cur()&&cur().id);const it=S.items[id];
  if(!it){if(preview&&kind!=='drop'){addItem({id:preview.id,t:preview.t,c:preview.c,cid:preview.cid,d:preview.d},'discover');return act(kind,id)}return}
  snap(id);const isCur=!preview&&cur()&&cur().id===id;
  if(kind==='drop'){S.log.unshift({id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:it.soft,from:it.status});it.status='dropped';toast('Dropped: '+short(it.t),true);save();if(preview&&preview.id===id)next();else if(isCur){replaceSlot(id)?load():next()}else replaceSlot(id)}
+ else if(kind==='later'){if(!S.queue.includes(id)){undoStack.pop();return toast('That song isn’t in the current round')}const g=replaceSlot(id,true);if(!g){undoStack.pop();return toast('Nothing else in the backlog to swap in')}toast('Back to the backlog. Plays and keeps are remembered.',true);save();if(isCur&&started)load()}
  else if(kind==='sdrop'){it.sdrop=(it.sdrop||0)+1;if(it.status==='active'){toast('Soft drop · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft drop noted',true);save();if(isCur||(preview&&preview.id===id))next()}
  else if(kind==='soft'){it.soft++;if(it.status==='active'){toast('Soft keep · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft keep noted',true)}
  else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();if(!isCur)replaceSlot(id);toast('Hard keep: in Keeps, out of rotation',true)}
@@ -396,7 +433,7 @@ async function api(path,params,cost=1){const k=(S.settings.key||'').trim();if(!k
  if(!r.ok){let m=(j.error&&j.error.message||('HTTP '+r.status)).replace(/<[^>]+>/g,'');if(/referer|referrer/i.test(m))m+=' Your browser only sends the site name to Google, so set the key’s website restriction to https://untotaufurlaub.github.io/* (changes take up to 5 minutes).';else if(/disabled|has not been used/i.test(m))m='YouTube Data API v3 isn’t enabled in your Google Cloud project yet.';else if(/API key not valid/i.test(m))m='The API key isn’t valid. Check for a missing character when pasting.';throw new Error(m)}return j}
 const isoDur=s=>{const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s||'');return m?(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0):0};
 async function details(ids){const out={};for(let i=0;i<ids.length;i+=50){const j=await api('videos',{part:'snippet,contentDetails,status,statistics',id:ids.slice(i,i+50).join(','),maxResults:50});
- for(const v of j.items||[])out[v.id]={id:v.id,views:+((v.statistics&&v.statistics.viewCount)||0),pub:Date.parse(v.snippet.publishedAt)||0,t:v.snippet.title,c:v.snippet.channelTitle,cid:v.snippet.channelId,cat:v.snippet.categoryId,d:isoDur(v.contentDetails.duration),emb:v.status.embeddable!==false,live:v.snippet.liveBroadcastContent!=='none',x:[v.snippet.title,v.snippet.channelTitle,(v.snippet.tags||[]).slice(0,12).join(', '),(v.snippet.description||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim().slice(0,200)].filter(Boolean).join('. ')}}return out}
+ for(const v of j.items||[])out[v.id]={id:v.id,ds:v.snippet.description||'',views:+((v.statistics&&v.statistics.viewCount)||0),pub:Date.parse(v.snippet.publishedAt)||0,t:v.snippet.title,c:v.snippet.channelTitle,cid:v.snippet.channelId,cat:v.snippet.categoryId,d:isoDur(v.contentDetails.duration),emb:v.status.embeddable!==false,live:v.snippet.liveBroadcastContent!=='none',x:[v.snippet.title,v.snippet.channelTitle,(v.snippet.tags||[]).slice(0,12).join(', '),(v.snippet.description||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim().slice(0,200)].filter(Boolean).join('. ')}}return out}
 async function playlistIds(pid,limit,onp){const ids=[];let tok;
  do{let j;try{j=await api('playlistItems',{part:'contentDetails',playlistId:pid,maxResults:50,pageToken:tok})}catch(e){if(/^RD/.test(pid))throw new Error('YouTube mixes (RD…) can’t be opened through the API');throw e}
   for(const x of j.items||[])ids.push(x.contentDetails.videoId);tok=j.nextPageToken;if(onp)onp(ids.length)}while(tok&&ids.length<limit);return ids.slice(0,limit)}
@@ -428,11 +465,32 @@ function parse(text,whole){const out=[];
   if(parts[0]==='user'&&parts[1]){out.push({k:'c',by:'forUsername',q:parts[1]});continue}
   if(parts[0]==='c'&&parts[1]){out.push({k:'c',by:'search',q:decodeURIComponent(parts[1])});continue}
  }return out}
-function addItem(d,src){if(S.items[d.id])return false;S.items[d.id]={id:d.id,t:d.t||d.id,c:d.c||'',cid:d.cid||'',d:d.d||0,added:Date.now(),plays:0,soft:0,status:'active',src:src||'link'};if(d.x)S.items[d.id].x=d.x;return true}
+function addItem(d,src){if(S.items[d.id])return false;S.items[d.id]={id:d.id,t:d.t||d.id,c:d.c||'',cid:d.cid||'',d:d.d||0,added:Date.now(),plays:0,soft:0,status:'active',src:src||'link'};if(d.x)S.items[d.id].x=d.x;
+ if(S.settings.autoSplit!==false&&d.ds&&d.d>splitMin()&&splitItem(S.items[d.id],d.ds))splitTally++;return true}
 const st=m=>{$('#addst').textContent=m};
-let busy=false;
+let busy=false,splitTally=0;
+/* ---------- split long videos into songs, from timestamps in the description ---------- */
+const splitMin=()=>((+S.settings.resumeMin||0)||5)*60;
+function parseChapters(desc,dur){const rows=[],re=/(?:^|[\s\[(])((?:\d{1,2}:)?\d{1,2}:\d{2})(?![\d:])/;
+ for(const line of (desc||'').split(/\r?\n/)){const m=re.exec(line);if(!m)continue;const p=m[1].split(':').map(Number),s=p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1];
+  let name=(line.slice(0,m.index+m[0].length-m[1].length)+' '+line.slice(m.index+m[0].length)).replace(/[\[(]\s*[\])]/g,' ').replace(/^\s*(?:\d{1,3}[.)]\s+|#\d+\s+)/,'').replace(/^[\s\-–—:|•·>~*]+|[\s\-–—:|•·>~*]+$/g,'').trim();
+  if(rows.length&&s<=rows[rows.length-1].s)continue;if(dur&&s>=dur)continue;rows.push({s,name})}
+ if(rows.length<3||rows[0].s>90)return[];
+ return rows.map((x,i)=>({s:x.s,e:i+1<rows.length?rows[i+1].s:(dur||0),name:x.name||'Song '+(i+1)}))}
+function splitItem(it,desc){const ch=parseChapters(desc,it.d);if(!ch.length)return 0;const n=ch.length;
+ ch.forEach((c,i)=>{const sid=it.id+'@'+Math.floor(c.s);if(S.items[sid])return;
+  S.items[sid]={id:sid,s:c.s,e:c.e||null,chap:c.name,part:i+1,parts:n,t:it.t+' · '+c.name,c:it.c,cid:it.cid,d:Math.max(1,Math.round((c.e||it.d||c.s+240)-c.s)),added:Date.now(),plays:0,soft:0,status:'active',src:'split',x:c.name+'. '+it.c}});
+ const wasCur=cur()&&cur().id===it.id;it.status='split';it.splitAt=Date.now();
+ if(S.queue.includes(it.id)){const g=replaceSlot(it.id);if(wasCur&&started&&!duel&&!preview){g?load():next()}}save();return n}
+async function splitNow(it){if(!it)return;if(!S.settings.key)return toast('Splitting needs your API key (Settings)');
+ try{const j=await api('videos',{part:'snippet,contentDetails',id:vidOf(it.id)});const v=j.items&&j.items[0];if(!v)return toast('Video not found');if(!it.d)it.d=isoDur(v.contentDetails.duration);
+  const n=splitItem(it,v.snippet.description||'');toast(n?'Split into '+n+' songs. They’re in the backlog now.':'No song list with timestamps found in the description.');render();if(n)embedAll()}
+ catch(e){toast('Problem: '+e.message)}}
+function unsplit(id){const it=S.items[id];if(!it)return;let n=0;
+ for(const x of all())if(x.src==='split'&&vidOf(x.id)===id&&x.status==='active'){if(S.queue.includes(x.id))replaceSlot(x.id,true);S.queue=S.queue.filter(q=>q!==x.id);delete S.items[x.id];n++}
+ it.status='active';save();render();toast('Mix is back as one video ('+n+' undecided parts removed)')}
 async function addLinks(){if(busy)return;const ps=parse($('#links').value,$('#wholepl').checked);const plHint=!$('#wholepl').checked&&/[?&]v=[^\s]*[?&]list=|[?&]list=[^\s]*[?&]v=/.test($('#links').value);if(!ps.length)return st('No YouTube links found in that text.');
- busy=true;$('#add').disabled=true;const single=[],bulk=[],errs=[];
+ busy=true;$('#add').disabled=true;splitTally=0;const single=[],bulk=[],errs=[];
  for(const p of ps){try{
   if(p.k==='v')single.push(p.id);
   else if(p.k==='p'){st('Opening playlist…');bulk.push(...await playlistIds(p.id,5000,n=>st('Opening playlist… '+n)))}
@@ -446,7 +504,7 @@ async function addLinks(){if(busy)return;const ps=parse($('#links').value,$('#wh
   else{for(const id of sNew){st('Looking up '+id+'…');const d=await noembed(id);if(!d){skipped++;continue}if(addItem(d))added++}}
  }catch(e){errs.push(e.message)}
  save();busy=false;$('#add').disabled=false;
- st('Added '+added+'.'+(dup?' '+dup+' already known.':'')+(skipped?' '+skipped+' skipped (unavailable, not embeddable, live or too short).':'')+(errs.length?' Problem: '+[...new Set(errs)].join(' · '):'')+(plHint?' Note: a link with both v= and list= adds just that one video. Tick the box above to add the whole playlist.':''));
+ st('Added '+added+'.'+(dup?' '+dup+' already known.':'')+(skipped?' '+skipped+' skipped (unavailable, not embeddable, live or too short).':'')+(errs.length?' Problem: '+[...new Set(errs)].join(' · '):'')+(splitTally?' Split '+splitTally+' long video'+(splitTally>1?'s':'')+' into songs.':'')+(plHint?' Note: a link with both v= and list= adds just that one video. Tick the box above to add the whole playlist.':''));
  if(added){$('#links').value='';if(!S.queue.some(ok)||S.queue.length<S.settings.round){const room=S.settings.round-S.queue.length;if(room>0){S.queue=fill(S.queue.slice(),room);save()}}}
  render();if(added)embedAll()}
 
@@ -500,7 +558,7 @@ async function embedAll(force){if(EMB.busy)return;if(!force&&!(+S.settings.gDesc
  const say=m=>{const el=$('#embSt');if(el)el.textContent=m};let w=null,url=null;
  try{await loadEmbs();const need=all().filter(i=>i.status!=='dropped'&&!EMB.map.has(i.id));
   if(!need.length){say(embSummary());return}
-  const nox=need.filter(i=>!i.x).map(i=>i.id);
+  const nox=need.filter(i=>!i.x&&!String(i.id).includes('@')).map(i=>i.id);
   if(nox.length&&S.settings.key){say('Fetching descriptions for '+nox.length+' songs…');try{const det=await details(nox);for(const id of nox)if(det[id]&&S.items[id])S.items[id].x=det[id].x;save()}catch(e){}}
   say('Starting the model…');url=URL.createObjectURL(new Blob([WCODE],{type:'text/javascript'}));w=new Worker(url,{type:'module'});
   let seq=0;const call=texts=>new Promise((res,rej)=>{const id=++seq;w.onmessage=e=>{const m=e.data;if(m.prog!=null){say('Downloading the model (first time only)… '+Math.round(m.prog)+'%');return}if(m.id!==id)return;m.error?rej(new Error(m.error)):res(m)};w.onerror=e=>{if(e.preventDefault)e.preventDefault();rej(new Error(e.message||'Could not start the model'))};w.postMessage({id,texts})});
@@ -578,16 +636,39 @@ function subAction(a,sid){const s=S.subs.find(x=>x.id===sid);if(!s)return;
  if(a==='pause'){s.paused=!s.paused;save();return renderSubs()}
  if(a==='del'){if(delArm.id===sid&&Date.now()-delArm.t<4000){S.subs=S.subs.filter(x=>x.id!==sid);save();renderSubs();return toast('Unsubscribed from '+s.name+'. Its songs stay in your library.')}delArm={id:sid,t:Date.now()};toast('Tap ✕ again to unsubscribe from '+s.name)}}
 
+/* ---------- duel: two Keep suggestions, played in turn ---------- */
+let duel=null;const duelHist=[],duelSkip=new Set();
+const duelPool=()=>all().filter(i=>i.status==='keep');
+const pairKey=(a,b)=>[a,b].sort().join('|');
+function newPair(){if(!duel)return;const pool=duelPool();if(pool.length<2){duel.a=duel.b=null;renderDuel();stopAll();return}
+ for(let k=0;k<2;k++){const A=pool[Math.floor(Math.random()*pool.length)],ea=EMB.map.get(A.id),ka=artistKey(A);
+  const sc=pool.filter(x=>x!==A&&!duelSkip.has(pairKey(A.id,x.id))).map(x=>{const dA=artistKey(x)===ka?0:1,eb=ea&&EMB.map.get(x.id);return{x,d:(eb?(dA+1-Math.max(0,dot(ea,eb)))/2:dA)+Math.random()*1e-3}}).sort((p,q)=>p.d-q.d);
+  if(sc.length){const near=sc.filter(z=>z.d<=sc[0].d+.08),B=near[Math.floor(Math.random()*near.length)].x;duel.a=A.id;duel.b=B.id;duel.side='a';load();renderDuel();return}}
+ duelSkip.clear();newPair()}
+function startDuel(){if(duelPool().length<2)return toast('A duel needs at least 2 songs in Keep suggestions');preview=null;duel={a:null,b:null,side:'a'};duelHist.length=0;show('duel');ensureStarted();newPair()}
+function duelAct(k,side){if(!duel)return;
+ if(k==='pp'){if(playing)pause();else resume();return}
+ if(k==='undo'){const hh=duelHist.pop();if(!hh)return toast('Nothing to undo');if(hh.acted)doUndo();else duelSkip.delete(pairKey(hh.a,hh.b));duel.a=hh.a;duel.b=hh.b;duel.side='a';load();return renderDuel()}
+ if(!duel.a||!duel.b)return;
+ if(k==='skip'){duelHist.push({a:duel.a,b:duel.b});duelSkip.add(pairKey(duel.a,duel.b));toast('Undecided: both stay in Keep suggestions',true);return newPair()}
+ const id=duel[side];if(!id)return;duelHist.push({a:duel.a,b:duel.b,acted:true});act(k==='keep'?'hard':'drop',id);newPair()}
+function renderDuel(){const el=$('#duelBody');if(!el)return;$('#dinfo').textContent=duelPool().length+' in Keep suggestions';
+ if(!duel||!duel.a||!duel.b){el.innerHTML='<div class="empty"><b>Not enough songs</b>A duel needs at least 2 songs in Keep suggestions.</div>';return}
+ const card=sd=>{const it=S.items[duel[sd]];if(!it)return'<div></div>';const on=duel.side===sd;
+  return'<div class="dc'+(on?' on':'')+'"><button class="dpick" data-dside="'+sd+'" aria-label="Play this one"><img src="'+th(it.id,'hqdefault')+'" alt="">'+(on?'<span class="dnow">'+(playing?'Playing':'Up now')+'</span>':'')+'</button><div class="tt"><b>'+esc(it.t)+'</b><span>'+esc(it.c)+'</span></div><div class="dbtn"><button class="h" data-da="keep" data-side="'+sd+'">'+ICON.hard+'Keep</button><button class="d" data-da="drop" data-side="'+sd+'">'+ICON.drop+'Drop</button></div></div>'};
+ el.innerHTML='<div class="duel">'+card('a')+card('b')+'</div><div class="brow"><button data-da="skip">Undecided · new pair</button></div><div class="trans"><button data-da="undo" aria-label="Undo">'+ICON.back+'</button><button data-da="pp" aria-label="Play or pause">'+(playing?'<svg class="i" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':ICON.play)+'</button></div>'}
+
 /* ---------- rendering ---------- */
 let view='play',lf='active',kf='hard',lmax=150;
-function show(v){view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);render()}
-function renderPP(){$('#ppath').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z')}
+function show(v){if(duel&&v!=='duel'){duel=null;if(started)load()}view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);render()}
+function renderPP(){$('#ppath').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');if(view==='duel')renderDuel()}
 function renderPlay(){const it=preview||cur(),max=+S.settings.max||10;
  if(it)$('#thumb').src=th(it.id,'hqdefault');else $('#thumb').removeAttribute('src');
  $('#ttl').textContent=it?it.t:'Nothing queued';
  $('#chn').textContent=it?it.c:(all().length?'Everything has been sorted. Add more links or check Keeps.':'Add links in the Library tab');
  let b='';if(preview)b+='<span class="badge pv">Preview</span>';else if(it&&it.status!=='active')b+='<span class="badge">'+({hard:'Hard kept',keep:'Keep suggestion',ignore:'Ignore bucket',dropped:'Dropped',bad:'Unplayable'}[it.status]||'')+'</span>';
- if(it&&!preview&&isLong(it))b+='<button class="badge rs" data-a="restart">Mix'+(resumeAt(it)?' · at '+fmtT(it.resume):'')+' · start over</button>';
+ if(it&&!preview&&isLong(it))b+='<button class="badge rs" data-a="restart">Mix'+(resumeAt(it)?' · at '+fmtT(it.resume):'')+' · start over</button><button class="badge rs" data-a="split">Split into songs</button>';
+ if(it&&!preview&&it.s!=null)b+='<span class="badge">Part '+it.part+' of '+it.parts+'</span>';
  $('#badges').innerHTML=b;
  const n=Math.min(max,40);$('#notch').style.setProperty('--n',n);
  if(it&&!preview){const p=Math.min(it.plays,n),s=Math.min(it.soft*S.settings.bonus,n-p),sd=Math.min((it.sdrop||0)*S.settings.bonus,n-p-s);$('#notch').innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<p?'p':i<p+s?'s':i<p+s+sd?'sd':'')+'"></i>').join('');
@@ -598,20 +679,21 @@ function renderPlay(){const it=preview||cur(),max=+S.settings.max||10;
  $('#strip').innerHTML=S.queue.map((id,i)=>{const x=S.items[id];if(!x)return'';return'<button data-a="jump" data-i="'+i+'" class="'+(i===S.pos&&!preview?'cur ':'')+(ok(id)?'':'gone')+'"><img loading="lazy" src="'+th(id,'default')+'" alt=""><span>'+esc(x.t)+'</span></button>'}).join('')||'<div class="empty" style="flex:1"><b>Empty crate</b>Paste some YouTube links in Library to start.</div>';
  const a=all();$('#hstat').innerHTML=a.filter(i=>i.status==='active').length+' to hear<br>'+a.filter(i=>i.status==='hard').length+' kept';renderPP()}
 const row=(it,acts)=>'<li class="row" data-id="'+esc(it.id)+'"><img loading="lazy" src="'+th(it.id,'default')+'" alt=""><div class="rt"><b>'+esc(it.t)+'</b><span>'+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+'</small></div><div class="ra">'+acts+'</div></li>';
-const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+ICON[{playnow:'play',drop:'drop',hard:'hard',soft:'soft',revive:'back'}[a]]+'</button>';
-const LF={active:'Backlog',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Ignore',bad:'Unplayable',all:'All'};
+const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+ICON[{playnow:'play',drop:'drop',hard:'hard',soft:'soft',revive:'back',unsplit:'back'}[a]]+'</button>';
+const LF={active:'Backlog',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Ignore',bad:'Unplayable',split:'Split mixes',all:'All'};
 const isNewSub=i=>i.sub&&i.status==='active'&&!i.plays;
 function renderLib(){renderSubs();const a=all();const cnt=k=>k==='all'?a.length:k==='new'?a.filter(isNewSub).length:k==='round'?S.queue.filter(ok).length:a.filter(i=>i.status===k).length;
  $('#lchips').innerHTML=Object.keys(LF).map(k=>'<button data-lf="'+k+'" class="'+(lf===k?'on':'')+'">'+LF[k]+' '+cnt(k)+'</button>').join('');
  const q=$('#lq').value.trim().toLowerCase();let list=lf==='all'?a:lf==='new'?a.filter(isNewSub):lf==='round'?S.queue.filter(ok).map(id=>S.items[id]):a.filter(i=>i.status===lf);
  if(q)list=list.filter(i=>(i.t+' '+i.c).toLowerCase().includes(q));if(lf!=='round')list.sort((x,y)=>y.added-x.added);
- const acts=i=>i.status==='active'?B('playnow','','Play now')+B('hard','h','Hard keep')+B('drop','d','Drop'):i.status==='hard'?B('revive','','Back to rotation'):i.status==='dropped'?B('revive','','Restore'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
+ const acts=i=>i.status==='split'?B('unsplit','','Undo split'):i.status==='active'?B('playnow','','Play now')+B('hard','h','Hard keep')+B('drop','d','Drop'):i.status==='hard'?B('revive','','Back to rotation'):i.status==='dropped'?B('revive','','Restore'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
  $('#llist').innerHTML=list.slice(0,lmax).map(i=>row(i,acts(i))).join('')+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
 const KF={hard:'Hard keeps',keep:'Keep suggestions',ignore:'Ignore'};
 function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(k=>'<button data-kf="'+k+'" class="'+(kf===k?'on':'')+'">'+KF[k]+' '+a.filter(i=>i.status===k).length+'</button>').join('');
  const list=exportKeeps(kf);
  let ex='';if(list.length){ex='<button data-a="copy">Copy links</button><button data-a="csv">CSV</button><button data-a="json">JSON</button>';
-  for(let i=0;i<list.length;i+=50)ex+='<a class="pl" href="https://www.youtube.com/watch_videos?video_ids='+list.slice(i,i+50).map(x=>encodeURIComponent(x.id)).join(',')+'" target="_blank" rel="noopener"><button tabindex="-1" style="width:100%">'+ICON.out+'Open '+(list.length>50?(i+1)+'–'+Math.min(i+50,list.length):'all')+' on YouTube</button></a>'}
+  for(let i=0;i<list.length;i+=50)ex+='<a class="pl" href="https://www.youtube.com/watch_videos?video_ids='+[...new Set(list.slice(i,i+50).map(x=>vidOf(x.id)))].map(encodeURIComponent).join(',')+'" target="_blank" rel="noopener"><button tabindex="-1" style="width:100%">'+ICON.out+'Open '+(list.length>50?(i+1)+'–'+Math.min(i+50,list.length):'all')+' on YouTube</button></a>'}
+ if(kf==='keep'&&list.length>=2)ex='<button class="pri" data-a="duel" style="flex-basis:100%">Duel: compare two at a time</button>'+ex;
  $('#kexp').innerHTML=ex;
  const acts=i=>kf==='hard'?'<a href="'+yurl(i.id)+'" target="_blank" rel="noopener" aria-label="Open on YouTube"><button tabindex="-1" class="ghost" style="width:40px;padding:0">'+ICON.out+'</button></a>'+B('revive','','Back to rotation'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
  $('#klist').innerHTML=list.map(i=>row(i,acts(i))).join('')||'<li class="empty"><b>Empty</b>'+(kf==='hard'?'Swipe a song up to hard keep it.':'Songs land here after '+S.settings.max+' plays.')+'</li>'}
@@ -625,7 +707,7 @@ function mixLabels(){const a=+S.settings.gArt||0,b=+S.settings.gDesc||0,c=Math.m
  $('#mixNote').textContent=c?'Each new pick: '+(100-c)+'% random, '+c+'% themed. Theme distance = '+Math.round(a/(a+b)*100)+'% artist / '+Math.round(b/(a+b)*100)+'% description.':'Rounds are fully random (weighted toward songs you’ve heard less).'}
 function renderSet(){mixLabels();if(!EMB.busy)loadEmbs().then(()=>{if(!EMB.busy)$('#embSt').textContent=embSummary()});document.querySelectorAll('[data-k]').forEach(el=>{const v=S.settings[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
  const q=S.settings.quota;$('#quota').textContent='API units used today: '+(q&&q.day===new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})?q.used:0)+' of 10,000 (Discover “similar” costs ~100–200 per run).'}
-function render(){renderPlay();if(view==='lib')renderLib();if(view==='keeps')renderKeeps();if(view==='log')renderLog();if(view==='disc')renderDisc();if(view==='set')renderSet()}
+function render(){renderPlay();if(view==='duel')renderDuel();if(view==='lib')renderLib();if(view==='keeps')renderKeeps();if(view==='log')renderLog();if(view==='disc')renderDisc();if(view==='set')renderSet()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-lf],[data-kf],[data-ds],[data-dm]');if(!t)return;
@@ -635,11 +717,16 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.dataset.ds){const k=t.dataset.ds;dsel.src.has(k)?dsel.src.delete(k):dsel.src.add(k);return renderDisc()}
  if(t.dataset.dm){dsel.mode=t.dataset.dm;return renderDisc()}
  if(t.dataset.follow)return followArtist(t.dataset.follow);
+ if(t.dataset.da)return duelAct(t.dataset.da,t.dataset.side);
+ if(t.dataset.dside){if(duel){duel.side=t.dataset.dside;load();renderDuel()}return}
  if(t.dataset.sa)return subAction(t.dataset.sa,t.closest('[data-sid]').dataset.sid);
  const a=t.dataset.a;if(!a)return;const id=t.closest('[data-id]')&&t.closest('[data-id]').dataset.id;
  if(['drop','sdrop','soft','hard','revive'].includes(a))return act(a,id);
  if(a==='playnow')return playNow(id);
  if(a==='jump'){const i=+t.dataset.i;if(ok(S.queue[i])){S.pos=i;preview=null;save();if(!started)start();else load()}return}
+ if(a==='duel')return startDuel();
+ if(a==='split')return splitNow(cur());
+ if(a==='unsplit')return unsplit(id);
  if(a==='restart'){const it=cur();if(it){it.resume=0;save()}if(ready&&loadedId&&it&&loadedId===it.id)player.seekTo(0,true);renderPlay();return toast('Starting from the beginning')}
  if(a==='more'){lmax+=300;return renderLib()}
  if(a==='restore')return restoreDrop(+t.dataset.i);
@@ -650,7 +737,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(a==='csv')dl('crate-'+kf+'.csv','title,channel,url,plays,soft_keeps,date\n'+list.map(i=>[i.t,i.c,yurl(i.id),i.plays,i.soft,new Date(i.keptAt||i.retiredAt||i.added).toISOString()].map(csvq).join(',')).join('\n'),'text/csv');
  if(a==='json')dl('crate-'+kf+'.json',JSON.stringify(list,null,1),'application/json');
 });
-$('#tundo').onclick=doUndo;$('#undo').onclick=doUndo;
+$('#tundo').onclick=()=>{if(view==='duel'&&duel)duelAct('undo');else doUndo()};$('#undo').onclick=doUndo;
+$('#later').onclick=()=>{if(!preview&&cur())act('later')};
 $('#start').onclick=start;
 $('#pp').onclick=()=>{if(!started)return start();playing?pause():resume()};
 $('#next').onclick=()=>{if(!started)return start();next()};
@@ -687,10 +775,13 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 
 /* boot */
 if(location.protocol==='file:')setTimeout(()=>toast('Open this from a web address (e.g. GitHub Pages). YouTube refuses to play inside a local file.'),600);
+$('#dclose').onclick=()=>show('keeps');
 $('#subL').onclick=subscribeLinks;$('#subAll').onclick=()=>runChecks(S.subs.filter(s=>!s.paused),'Check all');
 if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
+/* test hook, only with ?test in the address */
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,duel:()=>duel,playNow,th,yurl,artistKey,save};
 }
 </script>
 </body>
