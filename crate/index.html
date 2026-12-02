@@ -128,7 +128,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.0 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.1 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -232,7 +232,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.0 · 2026-12-02</div>
+    <div class="note">Crate v2.1 · 2026-12-02</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -255,8 +255,9 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(JSON.parse(JSON.stringify(DEF)),S||{});
 S.settings=Object.assign({},DEF.settings,S.settings||{});
-let saveT;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save. Is storage full?')}},250)};
+let saveT,dirty=false;
+function writeNow(){clearTimeout(saveT);if(!dirty)return;try{localStorage.setItem(KEY,JSON.stringify(S));dirty=false}catch(e){toast('Could not save! Storage may be full. Download a backup in Settings.')}}
+const save=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(writeNow,250)};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const th=(id,q='mqdefault')=>'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/'+q+'.jpg';
@@ -535,9 +536,9 @@ async function checkSub(sub,backfill){const t0=Date.now(),since=backfill?0:Math.
  sub.lastCheck=t0;sub.since=t0;sub.added=(sub.added||0)+r.added;sub.last=r.added;sub.err='';save();return r}
 async function runChecks(list,label){if(subsBusy||!list.length)return;if(!S.settings.key){sst('Subscriptions need your API key (Settings).');return}
  subsBusy=true;let total=0;
- for(const s of list){sst('Checking '+s.name+'…');try{total+=(await checkSub(s,false)).added}catch(e){s.err=e.message;s.lastCheck=Date.now();save()}}
+ for(const s of list){sst('Checking '+s.name+'…');try{total+=(await checkSub(s,false)).added;delete s.retryAt}catch(e){s.err=e.message;s.retryAt=Date.now()+3600e3;save()}}
  subsBusy=false;const msg=label+': '+total+' new song'+(total===1?'':'s')+' added to the backlog.';sst(msg);if(total||label!=='Weekly check')toast(msg);render()}
-const checkDue=()=>runChecks(S.subs.filter(s=>!s.paused&&Date.now()-(s.lastCheck||0)>=WEEK),'Weekly check');
+const checkDue=()=>runChecks(S.subs.filter(s=>!s.paused&&Date.now()-(s.lastCheck||0)>=WEEK&&!(s.retryAt>Date.now())),'Weekly check');
 const newSub=(kind,q,name)=>({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,q,name,created:Date.now(),since:Date.now(),lastCheck:Date.now(),added:0});
 async function addSubs(subs,backfill){let total=0;for(const s of subs){S.subs.push(s);save();if(backfill){sst('Adding what’s already in '+s.name+'…');try{total+=(await checkSub(s,true)).added}catch(e){s.err=e.message}}}
  save();render();return total}
@@ -560,7 +561,7 @@ async function followArtist(mode){if(subsBusy)return;const name=$('#artIn').valu
   const n=await addSubs([s],$('#subBack').checked);$('#artIn').value='';sst('Following '+s.name+' ('+SUBK[s.kind]+').'+note+(n?' Added '+n+' songs.':''))}
  catch(e){sst('Problem: '+e.message)}subsBusy=false;render()}
 function renderSubs(){const box=$('#subList');if(!box)return;$('#subN').textContent=S.subs.length?'('+S.subs.length+')':'';
- box.innerHTML=S.subs.map(s=>'<li class="lg" data-sid="'+esc(s.id)+'"><div><b>'+esc(s.name)+'</b><span>'+esc(SUBK[s.kind])+' · checked '+ago(s.lastCheck)+' · '+(s.added||0)+' added'+(s.paused?' · paused':'')+(s.err?' · problem: '+esc(s.err):'')+'</span></div><div class="ra">'+
+ box.innerHTML=S.subs.map(s=>'<li class="lg" data-sid="'+esc(s.id)+'"><div><b>'+esc(s.name)+'</b><span>'+esc(SUBK[s.kind])+' · checked '+ago(s.lastCheck)+' · '+(s.added||0)+' added'+(s.paused?' · paused':'')+(s.err?' · problem: '+esc(s.err)+(s.retryAt?' (retrying later)':''):'')+'</span></div><div class="ra">'+
   '<button data-sa="check" aria-label="Check now" title="Check now"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>'+
   '<button data-sa="pause" aria-label="'+(s.paused?'Resume':'Pause')+'" title="'+(s.paused?'Resume':'Pause')+'"><svg class="i" viewBox="0 0 24 24">'+(s.paused?'<path d="M7 4v16l13-8z"/>':'<path d="M7 4h3v16H7zM14 4h3v16h-3z"/>')+'</svg></button>'+
   '<button data-sa="del" class="d" aria-label="Unsubscribe" title="Unsubscribe">'+ICON.drop+'</button></div></li>').join('')||'<li class="note" style="padding:8px 0">No subscriptions yet. Paste a channel or playlist link above and tap Subscribe, or follow an artist by name.</li>'}
@@ -661,8 +662,11 @@ $('#bexp').onclick=()=>dl('crate-backup-'+new Date().toISOString().slice(0,10)+'
 $('#bimp').onclick=()=>$('#bfile').click();
 $('#bfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.items)throw 0;S=Object.assign(JSON.parse(JSON.stringify(DEF)),j);S.settings=Object.assign({},DEF.settings,j.settings||{});save();render();renderSet();toast('Backup restored')}catch(err){toast('That file isn’t a Crate backup')}e.target.value=''};
 let wipeArm=0;$('#wipe').onclick=()=>{if(Date.now()-wipeArm<4000){const k=S.settings.key;S=JSON.parse(JSON.stringify(DEF));S.settings.key=k;save();EMB.map=new Map();idbClear().catch(()=>{});if(ready)player.stopVideo();render();renderSet();toast('Everything erased (API key kept)');wipeArm=0;$('#wipe').textContent='Erase everything'}else{wipeArm=Date.now();$('#wipe').textContent='Tap again to erase all songs and logs'}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else render()});
-window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)writeNow();else render()});
+window.addEventListener('pagehide',writeNow);
+/* another tab of Crate saved: adopt its state instead of overwriting it later */
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const j=JSON.parse(e.newValue);S=Object.assign(JSON.parse(JSON.stringify(DEF)),j);S.settings=Object.assign({},DEF.settings,j.settings||{});dirty=false;clearTimeout(saveT);render()}catch(err){}});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 
 /* swipe on the card */
 {const c=$('#card');let x0=0,y0=0,dx=0,dy=0,on=false,pid=null;
