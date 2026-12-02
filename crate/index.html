@@ -123,7 +123,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v1.3 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -204,6 +204,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
+    <div class="note">Crate v1.3 · 2026-12-02</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -319,7 +320,7 @@ function addQuota(c){const d=new Date().toLocaleDateString('en-CA',{timeZone:'Am
 async function api(path,params,cost=1){const k=(S.settings.key||'').trim();if(!k)throw new Error('This needs a YouTube API key (Settings).');
  const u=new URL('https://www.googleapis.com/youtube/v3/'+path);for(const a in params)if(params[a]!=null)u.searchParams.set(a,params[a]);u.searchParams.set('key',k);
  const r=await fetch(u,{referrerPolicy:'no-referrer-when-downgrade'});const j=await r.json().catch(()=>({}));addQuota(cost);save();
- if(!r.ok){let m=(j.error&&j.error.message||('HTTP '+r.status)).replace(/<[^>]+>/g,'');if(/referer|referrer/i.test(m))m+=' Check the key’s website restriction: https://untotaufurlaub.github.io/hosted/* (changes take up to 5 minutes).';else if(/disabled|has not been used/i.test(m))m='YouTube Data API v3 isn’t enabled in your Google Cloud project yet.';else if(/API key not valid/i.test(m))m='The API key isn’t valid. Check for a missing character when pasting.';throw new Error(m)}return j}
+ if(!r.ok){let m=(j.error&&j.error.message||('HTTP '+r.status)).replace(/<[^>]+>/g,'');if(/referer|referrer/i.test(m))m+=' Your browser only sends the site name to Google, so set the key’s website restriction to https://untotaufurlaub.github.io/* (changes take up to 5 minutes).';else if(/disabled|has not been used/i.test(m))m='YouTube Data API v3 isn’t enabled in your Google Cloud project yet.';else if(/API key not valid/i.test(m))m='The API key isn’t valid. Check for a missing character when pasting.';throw new Error(m)}return j}
 const isoDur=s=>{const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s||'');return m?(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0):0};
 async function details(ids){const out={};for(let i=0;i<ids.length;i+=50){const j=await api('videos',{part:'snippet,contentDetails,status',id:ids.slice(i,i+50).join(','),maxResults:50});
  for(const v of j.items||[])out[v.id]={id:v.id,t:v.snippet.title,c:v.snippet.channelTitle,cid:v.snippet.channelId,cat:v.snippet.categoryId,d:isoDur(v.contentDetails.duration),emb:v.status.embeddable!==false,live:v.snippet.liveBroadcastContent!=='none'}}return out}
@@ -366,7 +367,7 @@ async function addLinks(){if(busy)return;const ps=parse($('#links').value,$('#wh
   else{for(const id of sNew){st('Looking up '+id+'…');const d=await noembed(id);if(!d){skipped++;continue}if(addItem(d))added++}}
  }catch(e){errs.push(e.message)}
  save();busy=false;$('#add').disabled=false;
- st('Added '+added+'.'+(dup?' '+dup+' already known.':'')+(skipped?' '+skipped+' skipped (unavailable, not embeddable, live or too short).':'')+(errs.length?' Problem: '+errs.join(' · '):'')+(plHint?' Note: a link with both v= and list= adds just that one video. Tick the box above to add the whole playlist.':''));
+ st('Added '+added+'.'+(dup?' '+dup+' already known.':'')+(skipped?' '+skipped+' skipped (unavailable, not embeddable, live or too short).':'')+(errs.length?' Problem: '+[...new Set(errs)].join(' · '):'')+(plHint?' Note: a link with both v= and list= adds just that one video. Tick the box above to add the whole playlist.':''));
  if(added){$('#links').value='';if(!S.queue.some(ok)||S.queue.length<S.settings.round){const room=S.settings.round-S.queue.length;if(room>0){S.queue=S.queue.concat(sample(room,new Set(S.queue)));save()}}}
  render()}
 
