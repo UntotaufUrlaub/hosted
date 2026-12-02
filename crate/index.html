@@ -318,8 +318,8 @@ function restoreDrop(idx){const e=S.log[idx];if(!e)return;const it=S.items[e.id]
 function addQuota(c){const d=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),q=S.settings.quota||(S.settings.quota={day:'',used:0});if(q.day!==d){q.day=d;q.used=0}q.used+=c}
 async function api(path,params,cost=1){const k=(S.settings.key||'').trim();if(!k)throw new Error('This needs a YouTube API key (Settings).');
  const u=new URL('https://www.googleapis.com/youtube/v3/'+path);for(const a in params)if(params[a]!=null)u.searchParams.set(a,params[a]);u.searchParams.set('key',k);
- const r=await fetch(u);const j=await r.json().catch(()=>({}));addQuota(cost);save();
- if(!r.ok){const m=(j.error&&j.error.message||('HTTP '+r.status)).replace(/<[^>]+>/g,'');throw new Error(m)}return j}
+ const r=await fetch(u,{referrerPolicy:'no-referrer-when-downgrade'});const j=await r.json().catch(()=>({}));addQuota(cost);save();
+ if(!r.ok){let m=(j.error&&j.error.message||('HTTP '+r.status)).replace(/<[^>]+>/g,'');if(/referer|referrer/i.test(m))m+=' Check the key’s website restriction: https://untotaufurlaub.github.io/hosted/* (changes take up to 5 minutes).';else if(/disabled|has not been used/i.test(m))m='YouTube Data API v3 isn’t enabled in your Google Cloud project yet.';else if(/API key not valid/i.test(m))m='The API key isn’t valid. Check for a missing character when pasting.';throw new Error(m)}return j}
 const isoDur=s=>{const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s||'');return m?(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0):0};
 async function details(ids){const out={};for(let i=0;i<ids.length;i+=50){const j=await api('videos',{part:'snippet,contentDetails,status',id:ids.slice(i,i+50).join(','),maxResults:50});
  for(const v of j.items||[])out[v.id]={id:v.id,t:v.snippet.title,c:v.snippet.channelTitle,cid:v.snippet.channelId,cat:v.snippet.categoryId,d:isoDur(v.contentDetails.duration),emb:v.status.embeddable!==false,live:v.snippet.liveBroadcastContent!=='none'}}return out}
@@ -351,7 +351,7 @@ function parse(text,whole){const out=[];
 function addItem(d,src){if(S.items[d.id])return false;S.items[d.id]={id:d.id,t:d.t||d.id,c:d.c||'',cid:d.cid||'',d:d.d||0,added:Date.now(),plays:0,soft:0,status:'active',src:src||'link'};return true}
 const st=m=>{$('#addst').textContent=m};
 let busy=false;
-async function addLinks(){if(busy)return;const ps=parse($('#links').value,$('#wholepl').checked);if(!ps.length)return st('No YouTube links found in that text.');
+async function addLinks(){if(busy)return;const ps=parse($('#links').value,$('#wholepl').checked);const plHint=!$('#wholepl').checked&&/[?&]v=[^\s]*[?&]list=|[?&]list=[^\s]*[?&]v=/.test($('#links').value);if(!ps.length)return st('No YouTube links found in that text.');
  busy=true;$('#add').disabled=true;const single=[],bulk=[],errs=[];
  for(const p of ps){try{
   if(p.k==='v')single.push(p.id);
@@ -366,7 +366,7 @@ async function addLinks(){if(busy)return;const ps=parse($('#links').value,$('#wh
   else{for(const id of sNew){st('Looking up '+id+'…');const d=await noembed(id);if(!d){skipped++;continue}if(addItem(d))added++}}
  }catch(e){errs.push(e.message)}
  save();busy=false;$('#add').disabled=false;
- st('Added '+added+'.'+(dup?' '+dup+' already known.':'')+(skipped?' '+skipped+' skipped (unavailable, not embeddable, live or too short).':'')+(errs.length?' Problem: '+errs.join(' · '):''));
+ st('Added '+added+'.'+(dup?' '+dup+' already known.':'')+(skipped?' '+skipped+' skipped (unavailable, not embeddable, live or too short).':'')+(errs.length?' Problem: '+errs.join(' · '):'')+(plHint?' Note: a link with both v= and list= adds just that one video. Tick the box above to add the whole playlist.':''));
  if(added){$('#links').value='';if(!S.queue.some(ok)||S.queue.length<S.settings.round){const room=S.settings.round-S.queue.length;if(room>0){S.queue=S.queue.concat(sample(room,new Set(S.queue)));save()}}}
  render()}
 
