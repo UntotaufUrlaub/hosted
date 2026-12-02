@@ -116,6 +116,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
 .dbtn{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .dbtn button{border:0;border-radius:0;background:none;flex-direction:column;gap:0;font-size:12px;min-height:52px}
 .dbtn .h{color:var(--hard)}.dbtn .d{color:var(--drop)}
+#reroll{min-height:36px;font-size:13px;font-weight:500;padding:0 12px}
 label.ck{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-top:10px}
 label.ck input{width:20px;height:20px;flex:none}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -141,7 +142,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.3 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.4 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -166,7 +167,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <button id="next" aria-label="Next"><svg class="i" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8zM19 5v14"/></svg></button>
     <button id="later" aria-label="Later: back to the backlog" title="Later: back to the backlog"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></button>
   </div>
-  <div class="sec"><h3>This round <small id="rinfo"></small></h3><div class="strip" id="strip"></div></div>
+  <div class="sec"><h3><span>This round <small id="rinfo"></small></span><button id="reroll" title="Send the whole round back to the backlog and pick a new one">New round</button></h3><div class="strip" id="strip"></div></div>
 </section>
 
 <section class="view" id="v-lib">
@@ -254,7 +255,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.3 · 2026-12-02</div>
+    <div class="note">Crate v2.4 · 2026-12-02</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -305,7 +306,7 @@ const ICON={
 let toastT;const undoStack=[];
 function toast(msg,canUndo){$('#tmsg').textContent=msg;$('#tundo').style.display=canUndo&&undoStack.length?'':'none';$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),3200)}
 function snap(id){undoStack.push({id,it:JSON.parse(JSON.stringify(S.items[id])),logLen:S.log.length,q:S.queue.slice(),pos:S.pos});if(undoStack.length>40)undoStack.shift()}
-function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;S.items[u.id]=u.it;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast('Undone: '+short(u.it.t))}
+function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;if(u.it)S.items[u.id]=u.it;if(u.roundNo)S.roundNo=u.roundNo;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast(u.it?'Undone: '+short(u.it.t):'Undone')}
 
 /* ---------- rotation logic ---------- */
 function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){
@@ -738,6 +739,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(a==='json')dl('crate-'+kf+'.json',JSON.stringify(list,null,1),'application/json');
 });
 $('#tundo').onclick=()=>{if(view==='duel'&&duel)duelAct('undo');else doUndo()};$('#undo').onclick=doUndo;
+/* resample the whole round now; everything goes back to the backlog with its counts */
+function reroll(){const size=Math.max(1,+S.settings.round||10),old=S.queue.slice();if(!all().some(i=>i.status==='active'))return toast('The backlog is empty');
+ undoStack.push({q:old,pos:S.pos,logLen:S.log.length,roundNo:S.roundNo});preview=null;
+ let q=fill([],size,new Set(old));if(q.length<size)q=fill(q,size-q.length);S.queue=q;S.pos=0;S.roundNo++;save();renderPlay();
+ if(started&&!duel)load();toast('New round. The previous songs are back in the backlog.',true)}
+$('#reroll').onclick=reroll;
 $('#later').onclick=()=>{if(!preview&&cur())act('later')};
 $('#start').onclick=start;
 $('#pp').onclick=()=>{if(!started)return start();playing?pause():resume()};
