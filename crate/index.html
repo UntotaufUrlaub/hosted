@@ -102,6 +102,7 @@ ul.list{list-style:none;margin:0;padding:0}
 #addst{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.5em}
 input[type=range]{padding:0;border:0;background:none;height:44px;accent-color:var(--acc)}
 .set label b{color:var(--ink);font-weight:600}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 label.ck{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-top:10px}
 label.ck input{width:20px;height:20px;flex:none}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -127,7 +128,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v1.9 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.0 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -158,9 +159,19 @@ label.ck input{width:20px;height:20px;flex:none}
   <div class="box">
     <textarea id="links" placeholder="Paste YouTube links: videos, playlists, channels (several at once is fine)"></textarea>
     <label class="ck"><input type="checkbox" id="wholepl"> For “watch?v=…&amp;list=…” links, add the whole playlist</label>
-    <div class="brow"><button id="paste">Paste</button><button class="pri" id="add">Add to backlog</button></div>
+    <div class="brow"><button id="paste">Paste</button><button id="subL">Subscribe</button><button class="pri" id="add">Add to backlog</button></div>
+    <label class="ck"><input type="checkbox" id="subBack"> When subscribing, also add what’s already there</label>
     <div id="addst"></div>
   </div>
+  <details class="box" id="subsBox" style="margin-top:12px"><summary>Subscriptions <span id="subN"></span></summary>
+    <div class="note" style="margin-top:10px">Follow an artist by name</div>
+    <input id="artIn" type="text" placeholder="Artist name" autocomplete="off" style="margin-top:6px">
+    <div class="brow"><button data-follow="artist">Official releases</button><button data-follow="search">Everything (filtered search)</button></div>
+    <div class="note" id="subst" style="margin-top:8px"></div>
+    <ul class="list" id="subList"></ul>
+    <div class="brow"><button id="subAll">Check all now</button></div>
+    <div class="note" style="margin-top:8px">Checked automatically when you open Crate and a week has passed since the last check. New songs go into the backlog like any other. A filtered search costs 100 of your 10,000 daily API units; channels, playlists and official releases about 1. Searches keep songs from the Music category, 1–15 minutes long, with the artist’s name in title or channel, and skip the blocklist words in Settings (max 10 per check).</div>
+  </details>
   <div class="chips" id="lchips"></div>
   <input id="lq" type="search" placeholder="Search title or channel">
   <ul class="list" id="llist"></ul>
@@ -201,6 +212,7 @@ label.ck input{width:20px;height:20px;flex:none}
       <label>New songs swapped in per round<input data-k="rotate" type="number" min="0" max="50"></label>
       <label>Count a play after (seconds)<input data-k="countAfter" type="number" min="5" max="600"></label>
       <label>Remember position in videos longer than (min, 0 = off)<input data-k="resumeMin" type="number" min="0" max="600"></label>
+      <label style="grid-column:1/-1">Blocklist for search subscriptions (comma-separated)<input data-k="block" type="text"></label>
       <label>Skip imports shorter than (s)<input data-k="minDur" type="number" min="0" max="600"></label>
       <label>Videos per channel import<input data-k="chLimit" type="number" min="10" max="5000"></label>
     </div>
@@ -220,7 +232,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v1.9 · 2026-12-02</div>
+    <div class="note">Crate v2.0 · 2026-12-02</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -238,7 +250,7 @@ label.ck input{width:20px;height:20px;flex:none}
 <script>
 {
 const KEY='crate.v1';
-const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,resumeMin:5,announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[]};
+const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,resumeMin:5,block:'cover, karaoke, nightcore, sped up, slowed, reverb, 8d, reaction, lyrics, tutorial, instrumental, live',announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[],subs:[]};
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(JSON.parse(JSON.stringify(DEF)),S||{});
@@ -491,6 +503,73 @@ async function embedAll(force){if(EMB.busy)return;if(!force&&!(+S.settings.gDesc
  catch(e){say('Embedding stopped: '+e.message)}
  finally{if(w)w.terminate();if(url)URL.revokeObjectURL(url);EMB.busy=false}}
 
+/* ---------- subscriptions: checked when the app is open and a week has passed ---------- */
+const DAY=864e5,WEEK=7*DAY,OVERLAP=2*DAY;
+const normA=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const SUBK={channel:'Channel',playlist:'Playlist',artist:'Artist · official releases',search:'Artist · filtered search'};
+const ago=t=>{if(!t)return'never';const d=Math.floor((Date.now()-t)/DAY);return d<1?'today':d===1?'yesterday':d+' days ago'};
+let subsBusy=false;
+const sst=m=>{const el=$('#subst');if(el)el.textContent=m};
+const blockWords=()=>(S.settings.block||'').split(',').map(normA).filter(Boolean);
+function searchFilter(sub){const a=normA(sub.q),words=blockWords().filter(w=>!(' '+a+' ').includes(' '+w+' '));
+ return d=>{if(d.cat!=='10'||!(d.d>=60&&d.d<=900))return false;if(!normA(d.t+' '+d.c).includes(a))return false;const tt=' '+normA(d.t)+' ';return !words.some(w=>tt.includes(' '+w+' '))}}
+async function uploadsSince(pid,since,limit){const ids=[];let tok;
+ do{const j=await api('playlistItems',{part:'contentDetails',playlistId:pid,maxResults:50,pageToken:tok});let older=0;
+  for(const x of j.items||[]){const pub=Date.parse(x.contentDetails.videoPublishedAt||0)||0;if(pub>since)ids.push(x.contentDetails.videoId);else older++}
+  tok=j.nextPageToken;if(since&&older===(j.items||[]).length)break}while(tok&&ids.length<limit);return ids.slice(0,limit)}
+async function playlistSince(pid,since){const ids=[];let tok,n=0;
+ do{const j=await api('playlistItems',{part:'snippet,contentDetails',playlistId:pid,maxResults:50,pageToken:tok});
+  for(const x of j.items||[]){n++;if((Date.parse(x.snippet.publishedAt||0)||0)>since)ids.push(x.contentDetails.videoId)}tok=j.nextPageToken}while(tok&&n<5000);return ids}
+async function searchNew(sub,since,backfill){const j=await api('search',{part:'snippet',type:'video',videoCategoryId:'10',q:sub.q,maxResults:25,order:backfill?'relevance':'date',publishedAfter:backfill?null:new Date(since).toISOString()},100);
+ return(j.items||[]).map(x=>x.id&&x.id.videoId).filter(Boolean)}
+async function ingest(ids,sub,filt,cap){ids=[...new Set(ids)].filter(id=>!S.items[id]);let added=0,skipped=0;if(!ids.length)return{added,skipped};
+ const det=await details(ids);
+ for(const id of ids){const d=det[id],good=d&&d.emb&&!d.live&&!(d.d&&d.d<(+S.settings.minDur||0))&&(!filt||filt(d));
+  if(!good||added>=cap){skipped++;continue}if(addItem(d,'sub')){S.items[id].sub=sub.id;added++}}
+ save();if(added){const room=(+S.settings.round||10)-S.queue.length;if(room>0)S.queue=fill(S.queue.slice(),room);embedAll()}return{added,skipped}}
+async function checkSub(sub,backfill){const t0=Date.now(),since=backfill?0:Math.max(0,(sub.since||t0)-OVERLAP);let ids;
+ if(sub.kind==='playlist')ids=await playlistSince(sub.q,since);
+ else if(sub.kind==='search')ids=await searchNew(sub,since,backfill);
+ else ids=await uploadsSince('UU'+sub.cid.slice(2),since,backfill?(+S.settings.chLimit||200):200);
+ const r=await ingest(ids,sub,sub.kind==='search'?searchFilter(sub):null,sub.kind==='search'?10:1e9);
+ sub.lastCheck=t0;sub.since=t0;sub.added=(sub.added||0)+r.added;sub.last=r.added;sub.err='';save();return r}
+async function runChecks(list,label){if(subsBusy||!list.length)return;if(!S.settings.key){sst('Subscriptions need your API key (Settings).');return}
+ subsBusy=true;let total=0;
+ for(const s of list){sst('Checking '+s.name+'…');try{total+=(await checkSub(s,false)).added}catch(e){s.err=e.message;s.lastCheck=Date.now();save()}}
+ subsBusy=false;const msg=label+': '+total+' new song'+(total===1?'':'s')+' added to the backlog.';sst(msg);if(total||label!=='Weekly check')toast(msg);render()}
+const checkDue=()=>runChecks(S.subs.filter(s=>!s.paused&&Date.now()-(s.lastCheck||0)>=WEEK),'Weekly check');
+const newSub=(kind,q,name)=>({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,q,name,created:Date.now(),since:Date.now(),lastCheck:Date.now(),added:0});
+async function addSubs(subs,backfill){let total=0;for(const s of subs){S.subs.push(s);save();if(backfill){sst('Adding what’s already in '+s.name+'…');try{total+=(await checkSub(s,true)).added}catch(e){s.err=e.message}}}
+ save();render();return total}
+async function subscribeLinks(){if(subsBusy)return;if(!S.settings.key)return sst('Subscriptions need your API key (Settings).');
+ const ps=parse($('#links').value,true).filter(p=>p.k!=='v');if(!ps.length)return st('Paste a channel or playlist link to subscribe (single videos can’t be subscribed to).');
+ subsBusy=true;const subs=[],errs=[];
+ for(const p of ps){try{
+  if(p.k==='p'){if(S.subs.some(s=>s.kind==='playlist'&&s.q===p.id))continue;const j=await api('playlists',{part:'snippet',id:p.id});const it=j.items&&j.items[0];if(!it)throw new Error('Playlist not found (mixes can’t be subscribed to)');subs.push(newSub('playlist',p.id,it.snippet.title))}
+  else{const cid=await channelId(p);if(S.subs.some(s=>s.cid===cid))continue;const j=await api('channels',{part:'snippet',id:cid});const s=newSub('channel',cid,j.items&&j.items[0]?j.items[0].snippet.title:cid);s.cid=cid;subs.push(s)}
+ }catch(e){errs.push(e.message)}}
+ const n=await addSubs(subs,$('#subBack').checked);subsBusy=false;
+ st('Subscribed to '+subs.length+'.'+(n?' Added '+n+' existing songs.':'')+(errs.length?' Problem: '+errs.join(' · '):''));if(subs.length)$('#links').value='';$('#subsBox').open=true}
+async function followArtist(mode){if(subsBusy)return;const name=$('#artIn').value.trim();if(!name)return sst('Type an artist name first.');if(!S.settings.key)return sst('Subscriptions need your API key (Settings).');
+ subsBusy=true;let note='';const s=newSub(mode,name,name);
+ try{if(mode==='artist'){sst('Looking for “'+name+' - Topic”…');const j=await api('search',{part:'snippet',type:'channel',q:name+' - Topic',maxResults:5},100);const want=normA(name)+' topic';
+   const hit=(j.items||[]).find(x=>normA(x.snippet.channelTitle||x.snippet.title)===want);
+   if(hit){s.cid=hit.snippet.channelId;s.name=hit.snippet.channelTitle||name;try{const t=await api('playlistItems',{part:'id',playlistId:'UU'+s.cid.slice(2),maxResults:1});if(!(t.items&&t.items.length))s.cid=null}catch(e){s.cid=null}}
+   if(!s.cid){s.kind='search';note=' No usable official “'+name+' - Topic” channel, so this follows a filtered search instead.'}}
+  if(S.subs.some(x=>x.kind===s.kind&&normA(x.q)===normA(s.q)&&(x.cid||'')===(s.cid||''))){subsBusy=false;return sst('You already follow that.')}
+  const n=await addSubs([s],$('#subBack').checked);$('#artIn').value='';sst('Following '+s.name+' ('+SUBK[s.kind]+').'+note+(n?' Added '+n+' songs.':''))}
+ catch(e){sst('Problem: '+e.message)}subsBusy=false;render()}
+function renderSubs(){const box=$('#subList');if(!box)return;$('#subN').textContent=S.subs.length?'('+S.subs.length+')':'';
+ box.innerHTML=S.subs.map(s=>'<li class="lg" data-sid="'+esc(s.id)+'"><div><b>'+esc(s.name)+'</b><span>'+esc(SUBK[s.kind])+' · checked '+ago(s.lastCheck)+' · '+(s.added||0)+' added'+(s.paused?' · paused':'')+(s.err?' · problem: '+esc(s.err):'')+'</span></div><div class="ra">'+
+  '<button data-sa="check" aria-label="Check now" title="Check now"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>'+
+  '<button data-sa="pause" aria-label="'+(s.paused?'Resume':'Pause')+'" title="'+(s.paused?'Resume':'Pause')+'"><svg class="i" viewBox="0 0 24 24">'+(s.paused?'<path d="M7 4v16l13-8z"/>':'<path d="M7 4h3v16H7zM14 4h3v16h-3z"/>')+'</svg></button>'+
+  '<button data-sa="del" class="d" aria-label="Unsubscribe" title="Unsubscribe">'+ICON.drop+'</button></div></li>').join('')||'<li class="note" style="padding:8px 0">No subscriptions yet. Paste a channel or playlist link above and tap Subscribe, or follow an artist by name.</li>'}
+let delArm={id:'',t:0};
+function subAction(a,sid){const s=S.subs.find(x=>x.id===sid);if(!s)return;
+ if(a==='check')return runChecks([s],s.name);
+ if(a==='pause'){s.paused=!s.paused;save();return renderSubs()}
+ if(a==='del'){if(delArm.id===sid&&Date.now()-delArm.t<4000){S.subs=S.subs.filter(x=>x.id!==sid);save();renderSubs();return toast('Unsubscribed from '+s.name+'. Its songs stay in your library.')}delArm={id:sid,t:Date.now()};toast('Tap ✕ again to unsubscribe from '+s.name)}}
+
 /* ---------- rendering ---------- */
 let view='play',lf='active',kf='hard',lmax=150;
 function show(v){view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);render()}
@@ -512,10 +591,11 @@ function renderPlay(){const it=preview||cur(),max=+S.settings.max||10;
  const a=all();$('#hstat').innerHTML=a.filter(i=>i.status==='active').length+' to hear<br>'+a.filter(i=>i.status==='hard').length+' kept';renderPP()}
 const row=(it,acts)=>'<li class="row" data-id="'+esc(it.id)+'"><img loading="lazy" src="'+th(it.id,'default')+'" alt=""><div class="rt"><b>'+esc(it.t)+'</b><span>'+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+'</small></div><div class="ra">'+acts+'</div></li>';
 const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+ICON[{playnow:'play',drop:'drop',hard:'hard',soft:'soft',revive:'back'}[a]]+'</button>';
-const LF={active:'Backlog',round:'This round',keep:'Keep suggestions',ignore:'Ignore',bad:'Unplayable',all:'All'};
-function renderLib(){const a=all();const cnt=k=>k==='all'?a.length:k==='round'?S.queue.filter(ok).length:a.filter(i=>i.status===k).length;
+const LF={active:'Backlog',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Ignore',bad:'Unplayable',all:'All'};
+const isNewSub=i=>i.sub&&i.status==='active'&&!i.plays;
+function renderLib(){renderSubs();const a=all();const cnt=k=>k==='all'?a.length:k==='new'?a.filter(isNewSub).length:k==='round'?S.queue.filter(ok).length:a.filter(i=>i.status===k).length;
  $('#lchips').innerHTML=Object.keys(LF).map(k=>'<button data-lf="'+k+'" class="'+(lf===k?'on':'')+'">'+LF[k]+' '+cnt(k)+'</button>').join('');
- const q=$('#lq').value.trim().toLowerCase();let list=lf==='all'?a:lf==='round'?S.queue.filter(ok).map(id=>S.items[id]):a.filter(i=>i.status===lf);
+ const q=$('#lq').value.trim().toLowerCase();let list=lf==='all'?a:lf==='new'?a.filter(isNewSub):lf==='round'?S.queue.filter(ok).map(id=>S.items[id]):a.filter(i=>i.status===lf);
  if(q)list=list.filter(i=>(i.t+' '+i.c).toLowerCase().includes(q));if(lf!=='round')list.sort((x,y)=>y.added-x.added);
  const acts=i=>i.status==='active'?B('playnow','','Play now')+B('hard','h','Hard keep')+B('drop','d','Drop'):i.status==='hard'?B('revive','','Back to rotation'):i.status==='dropped'?B('revive','','Restore'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
  $('#llist').innerHTML=list.slice(0,lmax).map(i=>row(i,acts(i))).join('')+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
@@ -546,6 +626,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.dataset.kf){kf=t.dataset.kf;return renderKeeps()}
  if(t.dataset.ds){const k=t.dataset.ds;dsel.src.has(k)?dsel.src.delete(k):dsel.src.add(k);return renderDisc()}
  if(t.dataset.dm){dsel.mode=t.dataset.dm;return renderDisc()}
+ if(t.dataset.follow)return followArtist(t.dataset.follow);
+ if(t.dataset.sa)return subAction(t.dataset.sa,t.closest('[data-sid]').dataset.sid);
  const a=t.dataset.a;if(!a)return;const id=t.closest('[data-id]')&&t.closest('[data-id]').dataset.id;
  if(['drop','sdrop','soft','hard','revive'].includes(a))return act(a,id);
  if(a==='playnow')return playNow(id);
@@ -594,6 +676,9 @@ window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.string
 
 /* boot */
 if(location.protocol==='file:')setTimeout(()=>toast('Open this from a web address (e.g. GitHub Pages). YouTube refuses to play inside a local file.'),600);
+$('#subL').onclick=subscribeLinks;$('#subAll').onclick=()=>runChecks(S.subs.filter(s=>!s.paused),'Check all');
+if(!Array.isArray(S.subs))S.subs=[];
+setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 }
 </script>
