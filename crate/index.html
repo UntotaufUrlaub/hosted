@@ -125,7 +125,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v1.4 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v1.5 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -213,7 +213,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v1.4 · 2026-12-02</div>
+    <div class="note">Crate v1.5 · 2026-12-02</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -260,11 +260,11 @@ const ICON={
 /* ---------- toast + undo ---------- */
 let toastT;const undoStack=[];
 function toast(msg,canUndo){$('#tmsg').textContent=msg;$('#tundo').style.display=canUndo&&undoStack.length?'':'none';$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),3200)}
-function snap(id){undoStack.push({id,it:JSON.parse(JSON.stringify(S.items[id])),logLen:S.log.length});if(undoStack.length>40)undoStack.shift()}
-function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');S.items[u.id]=u.it;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);save();render();toast('Undone: '+short(u.it.t))}
+function snap(id){undoStack.push({id,it:JSON.parse(JSON.stringify(S.items[id])),logLen:S.log.length,q:S.queue.slice(),pos:S.pos});if(undoStack.length>40)undoStack.shift()}
+function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;S.items[u.id]=u.it;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast('Undone: '+short(u.it.t))}
 
 /* ---------- rotation logic ---------- */
-function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){it.status=it.soft>0?'keep':'ignore';it.retiredAt=Date.now();toast('“'+short(it.t)+'” moved to '+(it.status==='keep'?'Keep suggestions':'Ignore'),true)}}
+function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){it.status=it.soft>0?'keep':'ignore';it.retiredAt=Date.now();if(!(cur()&&cur().id===it.id))replaceSlot(it.id);toast('“'+short(it.t)+'” moved to '+(it.status==='keep'?'Keep suggestions':'Ignore'),true)}}
 /* artist key: "Artist - Song" titles win over the channel name (labels, compilations); Topic channels use the channel */
 function artistKey(it){const parts=(it.t||'').split(/\s+[-–—|]\s+/);const raw=parts.length>1?parts[0]:cleanName(it.c);
  return (raw.toLowerCase().split(/\s+(?:feat\.?|ft\.?|x|&|and)\s+|,\s*/)[0].replace(/[^\p{L}\p{N}]+/gu,' ').trim())||(it.c||'').toLowerCase()}
@@ -288,6 +288,8 @@ function newRound(first){const st=S.settings,size=Math.max(1,+st.round||10);let 
   const out=[...q].sort((a,b)=>(S.items[a].soft-S.items[b].soft)||(eff(S.items[b])-eff(S.items[a]))).slice(0,Math.min(+st.rotate,spare));q=q.filter(id=>!out.includes(id))}
  q=q.slice(0,size);q=fill(q,size-q.length);
  S.queue=q;S.pos=0;if(!first)S.roundNo++;save()}
+/* keep the round at full length: put a new pick (following the theme sliders) into the slot of a song that left */
+function replaceSlot(id){const i=S.queue.indexOf(id);if(i<0)return null;const rest=S.queue.filter((x,j)=>j!==i&&ok(x));const got=fill(rest.slice(),1).find(x=>!rest.includes(x));if(!got)return null;S.queue[i]=got;save();return got}
 function ensureQueue(){if(!S.queue.some(ok))newRound(!S.queue.length);if(!ok(S.queue[S.pos])){const p=S.queue.findIndex(ok);S.pos=p<0?0:p}}
 const cur=()=>S.items[S.queue[S.pos]];
 
@@ -298,7 +300,7 @@ window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',heig
 function load(){renderPlay();const it=preview||cur();if(!started)return;if(!it){stopAll();return}
  if(!ready){pendingLoad=true;return}pendingLoad=false;counted=false;userPaused=false;player.loadVideoById(it.id);setMedia(it);if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
 function stopAll(){if(ready)player.stopVideo();playing=false;renderPP()}
-function next(){preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
+function next(){if(!preview&&cur()&&!ok(cur().id))replaceSlot(cur().id);preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
  if(p<0){newRound(false);p=S.queue.findIndex(ok)}S.pos=Math.max(p,0);save();load()}
 function prev(){if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}if(ready)player.seekTo(0,true)}
 function onState(e){const s=e.data;playing=s===1;renderPP();
@@ -306,7 +308,7 @@ function onState(e){const s=e.data;playing=s===1;renderPP();
  if(s===2&&document.hidden&&S.settings.keepAlive&&!userPaused)setTimeout(()=>{if(!userPaused&&player.getPlayerState()===2)player.playVideo()},400);
  if(s===0){if(preview){preview=null;load();return}countIt();next()}}
 function onErr(e){const it=preview||cur();if(preview){toast('That video can’t be embedded');preview=null;return load()}
- if(it){it.status='bad';it.err=e.data;toast('Unplayable, skipped: '+short(it.t))}save();next()}
+ if(it){it.status='bad';it.err=e.data;toast('Unplayable, skipped: '+short(it.t));if(replaceSlot(it.id)){save();return load()}}save();next()}
 function countIt(){const it=cur();if(!it||counted||preview)return;counted=true;it.plays++;it.last=Date.now();checkRetire(it);save();renderPlay()}
 setInterval(()=>{if(!ready||!started)return;let t=0,d=0;try{t=player.getCurrentTime()||0;d=player.getDuration()||0}catch(e){}
  $('#prog i').style.width=d?Math.min(100,t/d*100)+'%':'0';
@@ -331,9 +333,9 @@ function start(){loadYT();started=true;embedAll();$('#startov').style.display='n
 function act(kind,id){id=id||(preview?preview.id:cur()&&cur().id);const it=S.items[id];
  if(!it){if(preview&&kind!=='drop'){addItem({id:preview.id,t:preview.t,c:preview.c,cid:preview.cid,d:preview.d},'discover');return act(kind,id)}return}
  snap(id);const isCur=!preview&&cur()&&cur().id===id;
- if(kind==='drop'){S.log.unshift({id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:it.soft,from:it.status});it.status='dropped';toast('Dropped: '+short(it.t),true);save();if(isCur||(preview&&preview.id===id))next()}
+ if(kind==='drop'){S.log.unshift({id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:it.soft,from:it.status});it.status='dropped';toast('Dropped: '+short(it.t),true);save();if(preview&&preview.id===id)next();else if(isCur){replaceSlot(id)?load():next()}else replaceSlot(id)}
  else if(kind==='soft'){it.soft++;if(it.status==='active'){toast('Soft keep · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft keep noted',true)}
- else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();toast('Hard keep: in Keeps, out of rotation',true)}
+ else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();if(!isCur)replaceSlot(id);toast('Hard keep: in Keeps, out of rotation',true)}
  else if(kind==='revive'){it.status='active';it.plays=0;it.soft=0;delete it.err;toast('Back in rotation',true)}
  save();render()}
 function playNow(id){if(!ok(id))return;const i=S.queue.indexOf(id);if(i>=0)S.pos=i;else{S.queue.splice(S.pos+1,0,id);S.pos=S.queue.length>1?S.pos+1:0}preview=null;show('play');if(!started)start();else load();save()}
