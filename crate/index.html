@@ -125,7 +125,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v1.5 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v1.6 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -208,12 +208,16 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note" id="embSt"></div>
     <div class="brow"><button id="embGo">Compute description embeddings now</button></div>
     <div class="note">The description model (about 30 MB, downloaded once from jsDelivr and Hugging Face, then cached) only loads while songs are being processed. It runs in a background worker that shuts down when it’s done.</div>
+    <h3 style="margin-top:8px">Last-play announcement</h3>
+    <label class="ck"><input type="checkbox" data-k="announce"> Chime and say this before a song’s last play</label>
+    <label>Announcement<input data-k="annText" type="text" maxlength="140"></label>
+    <div class="brow"><button id="annTest">Test announcement</button></div>
     <label class="ck"><input type="checkbox" data-k="keepAlive"> Resume if the player gets paused in the background</label>
     <label class="ck"><input type="checkbox" data-k="lockCtl"> Lock-screen controls (next / pause from the notification)</label>
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v1.5 · 2026-12-02</div>
+    <div class="note">Crate v1.6 · 2026-12-02</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -231,7 +235,7 @@ label.ck input{width:20px;height:20px;flex:none}
 <script>
 {
 const KEY='crate.v1';
-const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[]};
+const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[]};
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(JSON.parse(JSON.stringify(DEF)),S||{});
@@ -298,14 +302,16 @@ let player=null,ready=false,started=false,counted=false,preview=null,userPaused=
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1,origin:location.origin},
  events:{onReady:()=>{ready=true;if(pendingLoad){load();stuckCheck()}},onStateChange:onState,onError:onErr}})};
 function load(){renderPlay();const it=preview||cur();if(!started)return;if(!it){stopAll();return}
- if(!ready){pendingLoad=true;return}pendingLoad=false;counted=false;userPaused=false;player.loadVideoById(it.id);setMedia(it);if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
+ if(!ready){pendingLoad=true;return}pendingLoad=false;counted=false;userPaused=false;
+ const go=()=>{if((preview||cur())!==it)return;player.loadVideoById(it.id);setMedia(it)};const key=it.id+':'+it.plays;
+ if(!preview&&S.settings.announce&&it.status==='active'&&eff(it)+1>=(+S.settings.max||10)&&annFor!==key){annFor=key;setMedia(it);announce(go)}else go();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
 function stopAll(){if(ready)player.stopVideo();playing=false;renderPP()}
 function next(){if(!preview&&cur()&&!ok(cur().id))replaceSlot(cur().id);preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
  if(p<0){newRound(false);p=S.queue.findIndex(ok)}S.pos=Math.max(p,0);save();load()}
 function prev(){if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}if(ready)player.seekTo(0,true)}
 function onState(e){const s=e.data;playing=s===1;renderPP();
  if(s===1&&navigator.mediaSession)navigator.mediaSession.playbackState='playing';
- if(s===2&&document.hidden&&S.settings.keepAlive&&!userPaused)setTimeout(()=>{if(!userPaused&&player.getPlayerState()===2)player.playVideo()},400);
+ if(s===2&&document.hidden&&S.settings.keepAlive&&!userPaused&&!announcing)setTimeout(()=>{if(!userPaused&&player.getPlayerState()===2)player.playVideo()},400);
  if(s===0){if(preview){preview=null;load();return}countIt();next()}}
 function onErr(e){const it=preview||cur();if(preview){toast('That video can’t be embedded');preview=null;return load()}
  if(it){it.status='bad';it.err=e.data;toast('Unplayable, skipped: '+short(it.t));if(replaceSlot(it.id)){save();return load()}}save();next()}
@@ -317,6 +323,19 @@ function pause(){userPaused=true;if(ready)player.pauseVideo();if(sil)sil.pause()
 function resume(){if(!started)return start();userPaused=false;if(ready)player.playVideo();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
 
 /* silent loop so Android shows our lock-screen controls */
+function wavBlob(sec,fn){const sr=16000,n=Math.round(sr*sec),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,fn(i/sr)))*32767,true);return new Blob([b],{type:'audio/wav'})}
+/* two soft rising tones */
+const chime=t=>{const tone=(f,s)=>{const x=t-s;return x<0||x>.32?0:Math.sin(2*Math.PI*f*x)*Math.min(1,x/.01)*Math.exp(-x*9)*.5};return tone(660,0)+tone(990,.16)};
+let annAudio=null,announcing=false,annFor='';
+function announce(done){let fin=false;const end=()=>{if(fin)return;fin=true;announcing=false;done&&done()};announcing=true;
+ try{if(ready&&done)player.stopVideo()}catch(e){}
+ try{if(!annAudio)annAudio=new Audio(URL.createObjectURL(wavBlob(.55,chime)));annAudio.currentTime=0;annAudio.play().catch(()=>{})}catch(e){}
+ const txt=(S.settings.annText||'').trim();
+ if(txt&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(txt);u.lang=/[äöüß]|\b(der|die|das|nächste|letzte|zum|mal)\b/i.test(txt)?'de-DE':'en-US';u.onend=()=>setTimeout(end,300);u.onerror=()=>end();
+  setTimeout(()=>{try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){end()}},500);setTimeout(end,9000)}
+ else setTimeout(end,900)}
 let sil=null;
 function makeSilent(){const sr=8000,n=sr*2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -540,6 +559,7 @@ $('#dgo').onclick=discover;
 $('#dall').onclick=()=>{let n=0;for(const d of disc)if(d.pick&&addItem(d,'discover'))n++;save();toast('Added '+n+' to backlog');renderDisc();renderPlay();if(n)embedAll()};
 document.querySelectorAll('[data-k]').forEach(el=>{el.addEventListener('change',()=>{const k=el.dataset.k;S.settings[k]=el.type==='checkbox'?el.checked:(el.type==='number'||el.type==='range')?Math.max(+el.min||0,+el.value||0):el.value.trim();if(k==='lockCtl'&&!el.checked&&sil)sil.pause();save();renderSet();renderPlay();if(k==='gDesc'&&S.settings.gDesc>0)embedAll()});if(el.type==='range')el.addEventListener('input',()=>{S.settings[el.dataset.k]=+el.value;mixLabels()})});
 $('#embGo').onclick=()=>embedAll(true);
+$('#annTest').onclick=()=>announce(null);
 $('#bexp').onclick=()=>dl('crate-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S),'application/json');
 $('#bimp').onclick=()=>$('#bfile').click();
 $('#bfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.items)throw 0;S=Object.assign(JSON.parse(JSON.stringify(DEF)),j);S.settings=Object.assign({},DEF.settings,j.settings||{});save();render();renderSet();toast('Backup restored')}catch(err){toast('That file isn’t a Crate backup')}e.target.value=''};
