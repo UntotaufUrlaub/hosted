@@ -5,7 +5,7 @@ Crate is a single-page web app for discovering music on YouTube on an Android ph
 - **Live:** https://untotaufurlaub.github.io/hosted/crate/
 - **Code:** one file, [`index.html`](index.html) (HTML + CSS + JS, no build step, no server).
 - **Tests:** [`tests/`](tests/) (headless Chrome via Playwright, with a fake YouTube player and API).
-- **Version:** shown next to the title and at the bottom of Settings (e.g. `v2.6 · 2026-12-03`). Bump it with every change so the user can tell whether the phone has the new build.
+- **Version:** shown next to the title and at the bottom of Settings (e.g. `v2.8 · 2026-12-03`). Bump it with every change so the user can tell whether the phone has the new build.
 
 ---
 
@@ -46,6 +46,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - **Size** `round` (default 10), always kept full while the backlog has songs: any song that leaves (drop, hard keep, play limit, unplayable, Later, soft keep/drop with `softBack`) is replaced in its slot by `replaceSlot()`. If the song leaving is the one playing and it should finish (hard keep, play limit, soft keep with `softBack`), it's replaced when it ends.
 - **New pass:** after the last song, `newRound()` swaps out `rotate` songs (default 1; songs without soft keeps first, then most soft drops, then most played), refills, and increments `roundNo` (a lifetime counter; reset only by "Erase everything").
 - **New round** button: everything goes back to the backlog with its counts, and a fresh round is sampled while avoiding the previous songs. Undoable.
+- **Play now** (Library) on a song outside the round: it's inserted after the current song and played. To keep the set length, the song with the **lowest play count** goes back to the backlog; if several tie, the **last** of them in the round.
 - **Later:** the current song goes back to the backlog with its counts kept, and its slot is refilled immediately. There's deliberately **no cooldown** (user decision).
 - **Setting `softBack`** (off by default): soft drop also sends the song back to the backlog immediately; a soft keep does so once the song finishes playing.
 

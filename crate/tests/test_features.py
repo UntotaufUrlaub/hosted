@@ -75,6 +75,15 @@ with sync_playwright() as p:
     pg.evaluate(f"window.__dur=1500;__c.playNow('{mix}')"); pg.wait_for_timeout(500)
     check(calls()[-1]["videoId"]==V(mix), "mix is playing")
     check(len(S()["queue"])==5, "Play now keeps the round at its set length")
+    # lowest play count goes back; among ties the last one
+    q=S()["queue"]; pos=S()["pos"]
+    others=[x for j,x in enumerate(q) if j!=pos]
+    setp=";".join(f"S.items['{x}'].plays={n}" for x,n in zip(others+[q[pos]],[3,1,1,4,5]))
+    pg.evaluate("(()=>{const S=__c.S();"+setp+";__c.save()})()")
+    extra=[k for k,v in S()["items"].items() if v["status"]=="active" and k not in q and "@" not in k and not k.startswith("vid00000099")][0]
+    pg.evaluate(f"__c.playNow('{extra}')"); pg.wait_for_timeout(300); q2=S()["queue"]
+    check(others[2] not in q2 and others[1] in q2 and len(q2)==5 and extra in q2, "Play now sends back the last of the lowest-played songs")
+    pg.evaluate(f"__c.playNow('{mix}')"); pg.wait_for_timeout(300)
     pg.click("[data-a=split]"); pg.wait_for_timeout(800); s=S()
     parts=[k for k in s["items"] if k.startswith(mix+"@")]
     check(len(parts)==4 and s["items"][mix]["status"]=="split", f"split created {len(parts)} parts, mix marked split")
