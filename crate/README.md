@@ -5,7 +5,7 @@ Crate is a single-page web app for discovering music on YouTube on an Android ph
 - **Live:** https://untotaufurlaub.github.io/hosted/crate/
 - **Code:** one file, [`index.html`](index.html) (HTML + CSS + JS, no build step, no server).
 - **Tests:** [`tests/`](tests/) (headless Chrome via Playwright, with a fake YouTube player and API).
-- **Version:** shown next to the title and at the bottom of Settings (e.g. `v2.8 · 2026-12-03`). Bump it with every change so the user can tell whether the phone has the new build.
+- **Version:** shown next to the title and at the bottom of Settings (e.g. `v2.9 · 2026-12-03`). Bump it with every change so the user can tell whether the phone has the new build.
 
 ---
 
