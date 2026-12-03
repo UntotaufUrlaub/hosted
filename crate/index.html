@@ -142,7 +142,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.4 · 2026-12-02</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.5 · 2026-12-03</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -249,13 +249,14 @@ label.ck input{width:20px;height:20px;flex:none}
     <label class="ck"><input type="checkbox" data-k="announce"> Chime and say this before a song’s last play</label>
     <label>Announcement<input data-k="annText" type="text" maxlength="140"></label>
     <div class="brow"><button id="annTest">Test announcement</button></div>
+    <label class="ck"><input type="checkbox" data-k="softBack"> Soft keep and soft drop also send the song back to the backlog (a soft-kept song finishes playing first)</label>
     <label class="ck"><input type="checkbox" data-k="autoSplit"> Split long videos into songs when their description lists timestamps (same length limit as “remember position”, 5 min if that’s off)</label>
     <label class="ck"><input type="checkbox" data-k="keepAlive"> Resume if the player gets paused in the background</label>
     <label class="ck"><input type="checkbox" data-k="lockCtl"> Lock-screen controls (next / pause from the notification)</label>
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.4 · 2026-12-02</div>
+    <div class="note">Crate v2.5 · 2026-12-03</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -273,7 +274,7 @@ label.ck input{width:20px;height:20px;flex:none}
 <script>
 {
 const KEY='crate.v1';
-const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,resumeMin:5,autoSplit:true,pick:'newest',block:'cover, karaoke, nightcore, sped up, slowed, reverb, 8d, reaction, lyrics, tutorial, instrumental, live',announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[],subs:[]};
+const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,resumeMin:5,autoSplit:true,softBack:false,pick:'newest',block:'cover, karaoke, nightcore, sped up, slowed, reverb, 8d, reaction, lyrics, tutorial, instrumental, live',announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[],subs:[]};
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(JSON.parse(JSON.stringify(DEF)),S||{});
@@ -306,7 +307,7 @@ const ICON={
 let toastT;const undoStack=[];
 function toast(msg,canUndo){$('#tmsg').textContent=msg;$('#tundo').style.display=canUndo&&undoStack.length?'':'none';$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),3200)}
 function snap(id){undoStack.push({id,it:JSON.parse(JSON.stringify(S.items[id])),logLen:S.log.length,q:S.queue.slice(),pos:S.pos});if(undoStack.length>40)undoStack.shift()}
-function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;if(u.it)S.items[u.id]=u.it;if(u.roundNo)S.roundNo=u.roundNo;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast(u.it?'Undone: '+short(u.it.t):'Undone')}
+function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;if(u.it)S.items[u.id]=u.it;if(u.id)leaveSet.delete(u.id);if(u.roundNo)S.roundNo=u.roundNo;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast(u.it?'Undone: '+short(u.it.t):'Undone')}
 
 /* ---------- rotation logic ---------- */
 function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){
@@ -360,8 +361,12 @@ function load(){renderPlay();const it=duelIt()||preview||cur();if(!started)retur
   player.loadVideoById(o);setMedia(it)};const key=it.id+':'+it.plays;
  if(!preview&&!duel&&S.settings.announce&&it.status==='active'&&eff(it)+1>=(+S.settings.max||10)&&annFor!==key){annFor=key;setMedia(it);announce(go)}else go();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
 function stopAll(){if(ready)player.stopVideo();playing=false;renderPP()}
+/* songs to send back to the backlog when they finish (soft keep with that setting on) */
+const leaveSet=new Set();
 function next(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}
- if(!preview&&cur()&&!ok(cur().id))replaceSlot(cur().id);preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
+ if(!preview&&cur()&&!ok(cur().id))replaceSlot(cur().id);
+ else if(!preview&&cur()&&leaveSet.has(cur().id)){leaveSet.delete(cur().id);replaceSlot(cur().id,true)}
+ preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
  if(p<0){newRound(false);p=S.queue.findIndex(ok)}S.pos=Math.max(p,0);save();load()}
 function prev(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}if(ready)player.seekTo(0,true)}
 function onState(e){const s=e.data;playing=s===1;renderPP();
@@ -418,8 +423,11 @@ function act(kind,id){id=id||(preview?preview.id:cur()&&cur().id);const it=S.ite
  snap(id);const isCur=!preview&&cur()&&cur().id===id;
  if(kind==='drop'){S.log.unshift({id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:it.soft,from:it.status});it.status='dropped';toast('Dropped: '+short(it.t),true);save();if(preview&&preview.id===id)next();else if(isCur){replaceSlot(id)?load():next()}else replaceSlot(id)}
  else if(kind==='later'){if(!S.queue.includes(id)){undoStack.pop();return toast('That song isn’t in the current round')}const g=replaceSlot(id,true);if(!g){undoStack.pop();return toast('Nothing else in the backlog to swap in')}toast('Back to the backlog. Plays and keeps are remembered.',true);save();if(isCur&&started)load()}
- else if(kind==='sdrop'){it.sdrop=(it.sdrop||0)+1;if(it.status==='active'){toast('Soft drop · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft drop noted',true);save();if(isCur||(preview&&preview.id===id))next()}
- else if(kind==='soft'){it.soft++;if(it.status==='active'){toast('Soft keep · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft keep noted',true)}
+ else if(kind==='sdrop'){it.sdrop=(it.sdrop||0)+1;if(it.status==='active'){toast('Soft drop · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft drop noted',true);save();
+  if(S.settings.softBack&&it.status==='active'&&!preview&&S.queue.includes(id)&&replaceSlot(id,true)){if(isCur&&started)load()}
+  else if(isCur||(preview&&preview.id===id))next()}
+ else if(kind==='soft'){it.soft++;if(it.status==='active'){toast('Soft keep · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft keep noted',true);
+  if(S.settings.softBack&&it.status==='active'&&!preview&&S.queue.includes(id)){if(isCur)leaveSet.add(id);else replaceSlot(id,true)}}
  else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();if(!isCur)replaceSlot(id);toast('Hard keep: in Keeps, out of rotation',true)}
  else if(kind==='revive'){it.status='active';it.plays=0;it.soft=0;it.sdrop=0;delete it.err;toast('Back in rotation',true)}
  save();render()}
