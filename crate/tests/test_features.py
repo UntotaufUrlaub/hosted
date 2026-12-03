@@ -188,6 +188,32 @@ with sync_playwright() as p:
     pg.click("#nav [data-v=log]"); pg.wait_for_timeout(200); pg.click("#dord [data-ord=artist]"); pg.wait_for_timeout(200)
     check(pg.locator("#dlog .gh").count()>=1 and pg.locator("#dlog [data-a=restore]").count()>=0, "Drops can be grouped by artist")
     pg.click("#dord [data-ord=date]"); pg.wait_for_timeout(100)
+    # ---- split parts keep mix order in the round
+    r=pg.evaluate("""(()=>{const S=__c.S(),Q=S.queue.slice(),P=S.pos,mk=(s)=>{const id='ORD00000001@'+s;S.items[id]={id,s,e:s+100,chap:'p'+s,part:1,parts:3,t:'m · p'+s,c:'x',d:100,added:1,plays:0,soft:0,status:'active',src:'split'};return id};
+      const a=mk(0),b=mk(100),c=mk(200);S.queue=[c,'x1',a,'x2',b];S.pos=0;__c.orderParts(0);const r1=S.queue.slice();
+      S.queue=[c,'x1',b,'x2',a];S.pos=0;__c.orderParts(1);const r2=S.queue.slice();
+      for(const id of [a,b,c])delete S.items[id];S.queue=Q;S.pos=P;__c.save();return [r1,r2,[a,b,c]]})()""")
+    a_,b_,c_=r[2]
+    check(r[0]==[a_,"x1",b_,"x2",c_], "split parts in a round are put in mix order "+str(r[0]))
+    check(r[1]==[c_,"x1",a_,"x2",b_], "already played slots are left alone, upcoming parts sorted "+str(r[1]))
+    # ---- Play now twice: the first added song isn't pushed out by the second
+    pg.click("#nav [data-v=play]"); pg.wait_for_timeout(200)
+    pg.evaluate("(()=>{const S=__c.S();for(const id of S.queue)S.items[id].plays=5;__c.save()})()")
+    out=[k for k,v in S()["items"].items() if v["status"]=="active" and k not in S()["queue"] and "@" not in k and not k.startswith("vid00000099")][:2]
+    pg.evaluate(f"__c.playNow('{out[0]}')"); pg.wait_for_timeout(300)
+    pg.evaluate(f"__c.playNow('{out[1]}')"); pg.wait_for_timeout(300); q=S()["queue"]
+    check(out[0] in q and out[1] in q and len(q)==5, "second Play now keeps the song added just before")
+    # ---- last-play announcement names the soft status
+    st=lambda it,de: pg.evaluate("([it,de])=>__c.annStatus(it,de)",[it,de])
+    check(st({"soft":0,"sdrop":0},False)=="", "no soft keeps/drops: no extra announcement")
+    check("2 soft keeps" in st({"soft":2,"sdrop":1},False) and "keep suggestions" in st({"soft":2,"sdrop":1},False), "soft-kept song: announcement says keep suggestions")
+    check("1 soft drop" in st({"soft":0,"sdrop":1},False) and "dropped" in st({"soft":0,"sdrop":1},False), "soft-dropped song: announcement says dropped")
+    check("verworfen" in st({"soft":0,"sdrop":2},True), "German announcement text gets German status")
+    pg.evaluate("(()=>{const S=__c.S();S.settings.announce=true;for(const it of Object.values(S.items))if(it.status==='active'){it.plays=7;it.soft=0;it.sdrop=1}__c.save()})()")
+    pg.click("#next"); pg.wait_for_timeout(600)
+    la=pg.evaluate("__c.lastAnn()")
+    check(la.startswith("x ") and "1 soft drop" in la, "before the last play the announcement includes the status: "+la)
+    pg.evaluate("(()=>{const S=__c.S();S.settings.announce=false;__c.save()})()"); pg.wait_for_timeout(1500)
     check(not errs, "no page errors: "+"; ".join(errs[:3]))
     b.close()
 srv.terminate(); print("\nRESULT:","ALL PASSED" if not fails else f"{len(fails)} FAILED")

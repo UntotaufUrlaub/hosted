@@ -146,7 +146,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.10 · 2026-12-03</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.11 · 2026-12-03</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -263,7 +263,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.10 · 2026-12-03</div>
+    <div class="note">Crate v2.11 · 2026-12-03</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -345,9 +345,12 @@ function newRound(first){const st=S.settings,size=Math.max(1,+st.round||10);let 
  if(!first&&st.rotate>0&&q.length>=size){const spare=all().filter(i=>i.status==='active'&&!q.includes(i.id)).length;
   const out=[...q].sort((a,b)=>(S.items[a].soft-S.items[b].soft)||((S.items[b].sdrop||0)-(S.items[a].sdrop||0))||(eff(S.items[b])-eff(S.items[a]))).slice(0,Math.min(+st.rotate,spare));q=q.filter(id=>!out.includes(id))}
  q=q.slice(0,size);q=fill(q,size-q.length);
- S.queue=q;S.pos=0;if(!first)S.roundNo++;save()}
+ S.queue=q;S.pos=0;orderParts(0);if(!first)S.roundNo++;save()}
+/* parts of one split mix play in mix order: among the slots from `from` on, a video's parts are sorted by start time */
+function orderParts(from){const by={};S.queue.forEach((id,j)=>{if(j<from)return;const it=S.items[id];if(!it||it.s==null)return;(by[vidOf(id)]=by[vidOf(id)]||[]).push(j)});
+ for(const k in by){const js=by[k];if(js.length<2)continue;const ids=js.map(j=>S.queue[j]).sort((a,b)=>S.items[a].s-S.items[b].s);js.forEach((j,n)=>S.queue[j]=ids[n])}}
 /* keep the round at full length: put a new pick (following the theme sliders) into the slot of a song that left */
-function replaceSlot(id,exclSelf){const i=S.queue.indexOf(id);if(i<0)return null;const rest=S.queue.filter((x,j)=>j!==i&&ok(x));const got=fill(rest.slice(),1,exclSelf?new Set([id]):null).find(x=>!rest.includes(x));if(!got)return null;S.queue[i]=got;save();return got}
+function replaceSlot(id,exclSelf){const i=S.queue.indexOf(id);if(i<0)return null;const rest=S.queue.filter((x,j)=>j!==i&&ok(x));const got=fill(rest.slice(),1,exclSelf?new Set([id]):null).find(x=>!rest.includes(x));if(!got)return null;S.queue[i]=got;orderParts(S.pos+1);save();return S.queue[i]}
 function ensureQueue(){if(!S.queue.some(ok))newRound(!S.queue.length);if(!ok(S.queue[S.pos])){const p=S.queue.findIndex(ok);S.pos=p<0?0:p}}
 const cur=()=>S.items[S.queue[S.pos]];
 
@@ -368,7 +371,7 @@ function load(){renderPlay();const it=duelIt()||preview||cur();if(!started)retur
  const go=()=>{if((duelIt()||preview||cur())!==it)return;loadedId=it.id;loadSeq++;const o={videoId:vidOf(it.id)};
   if(it.s!=null){o.startSeconds=it.s;if(it.e)o.endSeconds=it.e}else{const r=(preview||duel)?0:resumeAt(it);if(r){o.startSeconds=r;toast('Resuming at '+fmtT(r))}}
   player.loadVideoById(o);setMedia(it)};const key=it.id+':'+it.plays;
- if(!preview&&!duel&&S.settings.announce&&it.status==='active'&&eff(it)+1>=(+S.settings.max||10)&&annFor!==key){annFor=key;setMedia(it);announce(go)}else go();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
+ if(!preview&&!duel&&S.settings.announce&&it.status==='active'&&eff(it)+1>=(+S.settings.max||10)&&annFor!==key){annFor=key;setMedia(it);announce(go,it)}else go();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
 function stopAll(){if(ready)player.stopVideo();playing=false;renderPP()}
 /* songs to send back to the backlog when they finish (soft keep with that setting on) */
 const leaveSet=new Set();
@@ -405,12 +408,17 @@ function wavBlob(sec,fn){const sr=16000,n=Math.round(sr*sec),b=new ArrayBuffer(4
  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,fn(i/sr)))*32767,true);return new Blob([b],{type:'audio/wav'})}
 /* two soft rising tones */
 const chime=t=>{const tone=(f,s)=>{const x=t-s;return x<0||x>.32?0:Math.sin(2*Math.PI*f*x)*Math.min(1,x/.01)*Math.exp(-x*9)*.5};return tone(660,0)+tone(990,.16)};
-let annAudio=null,announcing=false,annFor='';
-function announce(done){let fin=false;const end=()=>{if(fin)return;fin=true;announcing=false;done&&done()};announcing=true;
+let annAudio=null,announcing=false,annFor='',lastAnn='';
+/* after the last-play text: where the song goes once that play is done, for songs with soft keeps or soft drops */
+function annStatus(it,de){if(!it)return'';const k=it.soft||0,d=it.sdrop||0;if(!k&&!d)return'';
+ const n=(x,one,many)=>x+' '+(x===1?one:many),parts=[];
+ if(de){if(k)parts.push(n(k,'Soft-Keep','Soft-Keeps'));if(d)parts.push(n(d,'Soft-Drop','Soft-Drops'));return parts.join(' und ')+'. '+(k?'Danach kommt er in die Keep-Vorschläge.':'Danach wird er verworfen.')}
+ if(k)parts.push(n(k,'soft keep','soft keeps'));if(d)parts.push(n(d,'soft drop','soft drops'));return'It has '+parts.join(' and ')+'. '+(k?'Afterwards it goes to keep suggestions.':'Afterwards it gets dropped.')}
+function announce(done,it){let fin=false;const end=()=>{if(fin)return;fin=true;announcing=false;done&&done()};announcing=true;
  try{if(ready&&done)player.stopVideo()}catch(e){}
  try{if(!annAudio)annAudio=new Audio(URL.createObjectURL(wavBlob(.55,chime)));annAudio.currentTime=0;annAudio.play().catch(()=>{})}catch(e){}
- const txt=(S.settings.annText||'').trim();
- if(txt&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(txt);u.lang=/[äöüß]|\b(der|die|das|nächste|letzte|zum|mal)\b/i.test(txt)?'de-DE':'en-US';u.onend=()=>setTimeout(end,300);u.onerror=()=>end();
+ const base=(S.settings.annText||'').trim(),de=/[äöüß]|\b(der|die|das|nächste|letzte|zum|mal)\b/i.test(base),txt=(base+' '+annStatus(it,de)).trim();
+ lastAnn=txt;if(txt&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(txt);u.lang=de?'de-DE':'en-US';u.onend=()=>setTimeout(end,300);u.onerror=()=>end();
   setTimeout(()=>{try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){end()}},500);setTimeout(end,9000)}
  else setTimeout(end,900)}
 let sil=null;
@@ -440,9 +448,12 @@ function act(kind,id){id=id||(preview?preview.id:cur()&&cur().id);const it=S.ite
  else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();if(!isCur)replaceSlot(id);toast('Hard keep: in Keeps, out of rotation',true)}
  else if(kind==='revive'){it.status='active';it.plays=0;it.soft=0;it.sdrop=0;delete it.err;toast('Back in rotation',true)}
  save();render()}
-function playNow(id){if(!ok(id))return;const i=S.queue.indexOf(id);if(i>=0)S.pos=i;else{S.queue.splice(S.pos+1,0,id);S.pos=S.queue.length>1?S.pos+1:0;
- /* keep the round at its set length: of the songs with the lowest play count, the last one goes back to the backlog */
- const size=Math.max(1,+S.settings.round||10);while(S.queue.length>size){let k=-1,lo=Infinity;S.queue.forEach((x,j)=>{if(j===S.pos)return;const pl=S.items[x]?S.items[x].plays:-1;if(pl<=lo){lo=pl;k=j}});if(k<0)break;S.queue.splice(k,1);if(k<S.pos)S.pos--}}preview=null;show('play');if(!started)start();else load();save()}
+function playNow(id){if(!ok(id))return;const i=S.queue.indexOf(id);if(i>=0)S.pos=i;else{S.queue.splice(S.pos+1,0,id);S.pos=S.queue.length>1?S.pos+1:0;S.items[id].pn=S.roundNo;
+ /* keep the round at its set length: the least heard song goes back to the backlog (the last one if several tie);
+    songs added with Play now in this pass are spared, unless only they are left */
+ const size=Math.max(1,+S.settings.round||10),pinned=x=>S.items[x]&&S.items[x].pn===S.roundNo;
+ while(S.queue.length>size){const pick=spare=>{let k=-1,lo=Infinity;S.queue.forEach((x,j)=>{if(j===S.pos||(spare&&pinned(x)))return;const pl=S.items[x]?S.items[x].plays:-1;if(pl<=lo){lo=pl;k=j}});return k};
+  let k=pick(true);if(k<0)k=pick(false);if(k<0)break;S.queue.splice(k,1);if(k<S.pos)S.pos--}}preview=null;show('play');if(!started)start();else load();save()}
 function restoreDrop(idx){const e=S.log[idx];if(!e)return;const it=S.items[e.id];if(it){snap(e.id);it.status='active';it.plays=0;it.soft=0;it.sdrop=0}e.restored=Date.now();save();render();toast('Restored to rotation',true)}
 
 /* ---------- YouTube Data API ---------- */
@@ -787,7 +798,7 @@ $('#tundo').onclick=()=>{if(view==='duel'&&duel)duelAct('undo');else doUndo()};$
 /* resample the whole round now; everything goes back to the backlog with its counts */
 function reroll(){const size=Math.max(1,+S.settings.round||10),old=S.queue.slice();if(!all().some(i=>i.status==='active'))return toast('The backlog is empty');
  undoStack.push({q:old,pos:S.pos,logLen:S.log.length,roundNo:S.roundNo});preview=null;
- let q=fill([],size,new Set(old));if(q.length<size)q=fill(q,size-q.length);S.queue=q;S.pos=0;S.roundNo++;save();renderPlay();
+ let q=fill([],size,new Set(old));if(q.length<size)q=fill(q,size-q.length);S.queue=q;S.pos=0;orderParts(0);S.roundNo++;save();renderPlay();
  if(started&&!duel)load();toast('New round. The previous songs are back in the backlog.',true)}
 $('#reroll').onclick=reroll;
 $('#later').onclick=()=>{if(!preview&&cur())act('later')};
@@ -833,7 +844,7 @@ if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 /* test hook, only with ?test in the address */
-if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,EMB,groupList,duel:()=>duel,playNow,th,yurl,artistKey,save};
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,th,yurl,artistKey,save};
 }
 </script>
 </body>

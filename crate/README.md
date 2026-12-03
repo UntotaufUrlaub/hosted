@@ -5,7 +5,7 @@ Crate is a single-page web app for discovering music on YouTube on an Android ph
 - **Live:** https://untotaufurlaub.github.io/hosted/crate/
 - **Code:** one file, [`index.html`](index.html) (HTML + CSS + JS, no build step, no server).
 - **Tests:** [`tests/`](tests/) (headless Chrome via Playwright, with a fake YouTube player and API).
-- **Version:** shown next to the title and at the bottom of Settings (e.g. `v2.9 · 2026-12-03`). Bump it with every change so the user can tell whether the phone has the new build.
+- **Version:** shown next to the title and at the bottom of Settings (e.g. `v2.11 · 2026-12-03`). Bump it with every change so the user can tell whether the phone has the new build.
 
 ---
 
@@ -40,13 +40,15 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - `eff = plays + bonus × (soft + sdrop)`. When `eff ≥ max` (default 10) the song retires:
   `soft > 0` → `keep` (Keep suggestions); else `sdrop > 0` → `dropped` (logged with `auto: true`); else `ignore`.
 - Before a song's **last** play (`eff + 1 ≥ max`), Crate plays a chime and speaks `annText` via the browser's `speechSynthesis` (the phone's TTS). German voice if the text looks German. Optional.
+  - If the song has soft keeps or soft drops, a status sentence follows the text (`annStatus()`), in German if the text looks German: e.g. "It has 2 soft keeps and 1 soft drop. Afterwards it goes to keep suggestions." or "It has 1 soft drop. Afterwards it gets dropped." Songs with neither get no extra sentence (they go to Ignore).
 - Preview plays (Discover) and duel plays are **never** counted.
 
 ### Rounds (`S.queue`, `S.pos`, `S.roundNo`)
 - **Size** `round` (default 10), always kept full while the backlog has songs: any song that leaves (drop, hard keep, play limit, unplayable, Later, soft keep/drop with `softBack`) is replaced in its slot by `replaceSlot()`. If the song leaving is the one playing and it should finish (hard keep, play limit, soft keep with `softBack`), it's replaced when it ends.
 - **New pass:** after the last song, `newRound()` swaps out `rotate` songs (default 1; songs without soft keeps first, then most soft drops, then most played), refills, and increments `roundNo` (a lifetime counter; reset only by "Erase everything").
+- **Split parts stay in mix order:** when several parts of the same mix are in the round, `orderParts()` sorts them by start time among the slots they occupy (whole round on a new pass / New round, only upcoming slots after a replacement). Play now still plays the chosen part right away.
 - **New round** button: everything goes back to the backlog with its counts, and a fresh round is sampled while avoiding the previous songs. Undoable.
-- **Play now** (Library) on a song outside the round: it's inserted after the current song and played. To keep the set length, the song with the **lowest play count** goes back to the backlog; if several tie, the **last** of them in the round.
+- **Play now** (Library) on a song outside the round: it's inserted after the current song and played. To keep the set length, the song with the **lowest play count** goes back to the backlog; if several tie, the **last** of them in the round. Songs added with Play now during the current pass (`item.pn === roundNo`) are spared, so a second Play now doesn't push out the first; only if nothing else is left is one of them sent back.
 - **Later:** the current song goes back to the backlog with its counts kept, and its slot is refilled immediately. There's deliberately **no cooldown** (user decision).
 - **Setting `softBack`** (off by default): soft drop also sends the song back to the backlog immediately; a soft keep does so once the song finishes playing.
 
@@ -130,12 +132,13 @@ S = {
 Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft, sdrop?,
          status: 'active'|'hard'|'keep'|'ignore'|'dropped'|'bad'|'split',
          src: 'link'|'sub'|'discover'|'split', last?, keptAt?, retiredAt?, err?, resume?, sub?,
-         x? /*text to embed*/, s?, e?, chap?, part?, parts? /*split parts*/ }
+         x? /*text to embed*/, s?, e?, chap?, part?, parts? /*split parts*/,
+         pn? /*roundNo of the pass it was added with Play now*/ }
 ```
 Split part ids are `VIDEOID@start`; `vidOf(id)`, `th(id)` and `yurl(id)` handle them (the link gets `&t=…s`).
 
 ## 5. Code map (`index.html`, one `<script>` block wrapped in `{ }`)
-In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, `fill`, `newRound`, `replaceSlot`, `ensureQueue`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, boot.
+In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, boot.
 
 - The YouTube IFrame API is loaded only on the first "Start listening" (privacy: nothing goes to Google before that). No Google Fonts (system fonts).
 - `?test` in the URL exposes `window.__c` (state accessors and a few functions) for the tests.
@@ -157,7 +160,7 @@ In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`)
 ### Tests
 ```bash
 pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
-python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order
+python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status
 python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
 ```
 Both serve the repository on localhost, block all external traffic, and replace YouTube with a fake player (`window.__yt`, with `__speed` for fast-forward and `__yt.end()`) and a mocked Data API.
