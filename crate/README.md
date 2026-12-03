@@ -1,0 +1,155 @@
+# Crate: YouTube music discovery and collection
+
+Crate is a single-page web app for discovering music on YouTube on an Android phone. You collect YouTube links (videos, playlists, channels) into a backlog. Crate plays them in short rounds that repeat, so songs become familiar. You judge each song with a swipe. Songs you love end up in an exportable list; songs you don't are dropped and logged.
+
+- **Live:** https://untotaufurlaub.github.io/hosted/crate/
+- **Code:** one file, [`index.html`](index.html) (HTML + CSS + JS, no build step, no server).
+- **Tests:** [`tests/`](tests/) (headless Chrome via Playwright, with a fake YouTube player and API).
+- **Version:** shown next to the title and at the bottom of Settings (e.g. `v2.6 · 2026-12-03`). Bump it with every change so the user can tell whether the phone has the new build.
+
+---
+
+## 1. The idea in one paragraph
+
+Discovery needs both **variety** and **repetition**. Crate samples a round of N songs (default 10) from the backlog and loops it, swapping in a few new songs per pass. Every play is counted. After a song has used up its plays (default 10), it leaves rotation on its own: into **Keep suggestions** if you ever soft-kept it, otherwise into **Ignore**, or **dropped** if you only ever soft-dropped it. You can decide earlier with a swipe. Hard keeps leave rotation and go into an exportable list. Downloading isn't possible (YouTube's terms forbid it, and a web page can't do it anyway).
+
+## 2. Setup for a user
+
+1. **Hosting:** GitHub Pages from this repository (`main`, root), so the app lives at `/hosted/crate/`. It must be served over http(s): YouTube refuses to play inside a local file, and Claude's artifact hosting blocks YouTube embeds and API calls.
+2. **API key** (YouTube Data API v3, free, 10,000 units/day): needed for playlists, channels, Discover, subscriptions, splitting and description embeddings. Single videos work without one (via noembed.com).
+   - Google Cloud Console → new project → enable "YouTube Data API v3" → Credentials → API key.
+   - **Website restriction must be `https://untotaufurlaub.github.io/*`**, i.e. the origin only. Brave sends only the origin as referrer for cross-site requests, so a path-specific rule like `/hosted/*` gets blocked.
+   - API restriction: YouTube Data API v3 only.
+   - Paste the key in Crate → Settings. It's stored only in the browser, and it's included in backup files.
+3. **Brave on Android:** Settings → Media → enable background video playback. This is what keeps music playing with the screen locked; it was a base requirement.
+
+## 3. Features and their exact rules
+
+### Swipes and buttons (Play tab)
+| Gesture | Button | Effect |
+|---|---|---|
+| ← left | Drop | Status `dropped`, logged in Drops, round slot refilled, next song plays |
+| → right | Hard keep | Status `hard` (Keeps tab, exportable), out of rotation. The current song keeps playing, then its slot is refilled |
+| ↑ up | Soft keep | +1 `soft`; counts as `bonus` (default 2) plays |
+| ↓ down | Soft drop | +1 `sdrop`; counts as `bonus` plays; skips to the next song |
+
+Sideways = final decisions, up/down = soft (mirrored on purpose). The transport row has: Undo, Previous, Play/Pause, Next, **Later** (send back to the backlog). "New round" sits next to the "This round" heading. Undo is a stack (40 entries) that restores the item, the drop log and the round.
+
+### Play counting and the play limit
+- A play counts once per playback, after `min(countAfter (30 s), 50 % of the duration)`, or when the song ends. For split parts, time is measured relative to the part.
+- `eff = plays + bonus × (soft + sdrop)`. When `eff ≥ max` (default 10) the song retires:
+  `soft > 0` → `keep` (Keep suggestions); else `sdrop > 0` → `dropped` (logged with `auto: true`); else `ignore`.
+- Before a song's **last** play (`eff + 1 ≥ max`), Crate plays a chime and speaks `annText` via the browser's `speechSynthesis` (the phone's TTS). German voice if the text looks German. Optional.
+- Preview plays (Discover) and duel plays are **never** counted.
+
+### Rounds (`S.queue`, `S.pos`, `S.roundNo`)
+- **Size** `round` (default 10), always kept full while the backlog has songs: any song that leaves (drop, hard keep, play limit, unplayable, Later, soft keep/drop with `softBack`) is replaced in its slot by `replaceSlot()`. If the song leaving is the one playing and it should finish (hard keep, play limit, soft keep with `softBack`), it's replaced when it ends.
+- **New pass:** after the last song, `newRound()` swaps out `rotate` songs (default 1; songs without soft keeps first, then most soft drops, then most played), refills, and increments `roundNo` (a lifetime counter; reset only by "Erase everything").
+- **New round** button: everything goes back to the backlog with its counts, and a fresh round is sampled while avoiding the previous songs. Undoable.
+- **Later:** the current song goes back to the backlog with its counts kept, and its slot is refilled immediately. There's deliberately **no cooldown** (user decision).
+- **Setting `softBack`** (off by default): soft drop also sends the song back to the backlog immediately; a soft keep does so once the song finishes playing.
+
+### Sampling (`fill()`)
+- Base weight `1 / (1 + eff)`: less-heard songs are likelier. Songs from subscriptions get **no boost** (user decision: new isn't more important).
+- Two sliders, `gArt` (group by artist) and `gDesc` (group by description), 0–100. Each pick is "themed" with probability `max(gArt, gDesc)`; otherwise random.
+- Themed pick: distance to the songs already in the round = weighted mix of
+  - artist distance: `1 − share of round songs with the same artistKey`
+  - description distance: `1 − cosine(embedding, round centroid)`
+  
+  weights `gArt : gDesc` (100/100 → 50/50). Candidates within `best + 0.08` are drawn by base weight.
+- `artistKey`: the part before " - " in the title (or in the chapter name for split parts), otherwise the channel name with "- Topic", "VEVO" and "official" removed. Only the first artist is used (feat., ft., x, &, and, comma).
+
+### Description embeddings
+- transformers.js `@huggingface/transformers@3.8.1`, model `Xenova/all-MiniLM-L6-v2` (q8, about 30 MB, cached by the browser), running in a **module Web Worker created on demand and terminated when done**. No idling.
+- Runs only when `gDesc > 0` (or "Compute now") and some songs lack an embedding. Input text = title, channel, up to 12 tags, the first 200 description characters (`item.x`, deleted after embedding).
+- Vectors are stored in IndexedDB `crate` / store `emb` (key = item id). They're **not** in backups and get recomputed after a restore.
+
+### Long videos (mixes)
+- Videos longer than `resumeMin` minutes (default 5; 0 = off) **remember their position** (`item.resume`): saved every 10 s while playing and when switching songs. Finishing the video resets it. A "Mix · at mm:ss · start over" chip sits on the card.
+- **Splitting into songs:** `parseChapters()` reads timestamps from the description (YouTube chapters come from the same timestamps). It needs ≥ 3 timestamps that increase, with the first ≤ 90 s. Accepted formats: `0:00 Name`, `[00:00] 1. Name`, `Name 6:10`, `Name (11:45)`, timestamps without names (→ "Song N").
+  - Each part becomes its own item with id `VIDEOID@startSeconds` and fields `s, e, chap, part, parts`, title `"<video title> · <chapter name>"`. It plays with `loadVideoById({videoId, startSeconds, endSeconds})`, and the ticker also ends it at `e` as a fallback (`endOnce()` guards against firing twice).
+  - The original video gets status `split` (out of rotation). Library → "Split mixes" → undo split removes the parts that are still active.
+  - Automatic on import when `autoSplit` is on (default) and the video is longer than the `resumeMin` limit (5 min if that's 0). Manual: the "Split into songs" chip on the card. Needs the API key. Tracklists that are only in comments aren't detected.
+
+### Duel (Keeps → Keep suggestions → "Duel")
+- Pool: **only** status `keep`. Pairs are the most similar first: the average of artist distance (same artist = 0) and description distance if both have embeddings. Undecided pairs are remembered for the session.
+- The two **whole songs alternate**; tap a cover to switch. **Not counted.** Options: Keep left/right (→ `hard`), Drop left/right (→ dropped and logged), Undecided (new pair), Undo (restores the song and the pair). Leaving the view ends the duel and resumes the round.
+
+### Library (import)
+- Paste any mix of links/IDs: `watch?v=`, `youtu.be/`, `shorts/`, `embed/`, `live/`, `music.youtube.com`, `playlist?list=`, `/channel/UC…`, `/@handle`, `/user/…`, `/c/…` (search, 100 units). A link with both `v=` and `list=` adds just the video unless "add the whole playlist" is ticked. YouTube mixes (`RD…`) can't be opened.
+- **Deduplication by video ID** against everything ever added (any status, including dropped). The same song as a different video (lyric video, Topic upload, re-upload) isn't detected; the user decided that's fine.
+- Bulk imports skip non-embeddable videos, livestreams and videos shorter than `minDur` (60 s). Channel imports take `chLimit` (200) videos, chosen by `pick`:
+  - `newest`: the top of the uploads playlist
+  - `views` / `random`: scan up to 1,000 uploads, read view counts (videos.list, 1 unit/50), filter **before** sorting
+- Filters: Backlog, New from subscriptions (sub songs never played), This round, Keep suggestions, Ignore, Unplayable, Split mixes, All.
+
+### Subscriptions (Library → Subscriptions)
+- Kinds: `channel` (paste link → Subscribe), `playlist`, `artist` (official releases via the artist's "<Name> - Topic" channel; falls back to `search` if there's none or its uploads list isn't readable), `search` (filtered).
+- On subscribing, only **future** uploads are added, unless "also add what's already there" is ticked (backfill).
+- **No server**, so checks run **when the app is opened or becomes visible** and a subscription is ≥ 7 days old (`lastCheck`). Each check covers `since − 2 days` (overlap; dedupe handles repeats). A failed check retries after 1 hour (`retryAt`).
+- Search filter: Music category (10), 1–15 min, the artist name (normalized) in the title or channel, none of the blocklist words (setting `block`, editable; a blocked word that's part of the artist's own name is ignored), max 10 per check, order by `pick` (date / viewCount / relevance + shuffle). Costs 100 units per check; the others about 1.
+- New songs go into the backlog like any other, flagged `item.sub` and `src: 'sub'`.
+
+### Discover
+- Sources (multi-select): hard keeps, soft keeps, current round, backlog. Up to 3 artists are picked, weighted by how often they appear.
+- Modes: **Similar artists** (search.list for playlists containing the artist name, take 2, read their items, keep only other artists) and **More from these artists** (their uploads).
+- Results: Music category only, embeddable, 1–15 min, max 3 per artist, 24 shown, ordered by `pick`. ▶ previews (not counted), + picks, "Add picked".
+- YouTube's own "related videos" isn't available: `relatedToVideoId` was removed from the Data API in 2023, and scraping libraries (YouTube.js, ytmusicapi) need a server.
+
+### Keeps, Drops, export
+- Keeps tab: Hard keeps / Keep suggestions / Ignore. Export: copy links, CSV, JSON, and "Open on YouTube" via `watch_videos?video_ids=` (50 per link; it can be saved as a YouTube playlist).
+- Drops tab: every drop with its date and plays, including auto-drops. Restore sets the counts to 0.
+
+### Saving, backup, multiple tabs
+- State lives in `localStorage['crate.v1']` (about 2 MB for 8,000 songs). It's written only when something changed (`dirty`), on a 250 ms debounce, immediately when the page is hidden, and on `pagehide`. `navigator.storage.persist()` is requested.
+- If another tab writes, this tab **adopts** that state (`storage` event) instead of overwriting it later.
+- Settings → Download backup (the full state as JSON, **including the API key**) / Restore backup (rejects non-Crate files and fills in missing new settings with defaults) / Erase everything (two taps; keeps the API key).
+
+## 4. Data model
+
+```js
+S = {
+  settings: { key, round:10, max:10, bonus:2, rotate:1, countAfter:30, minDur:60, chLimit:200,
+              gArt:0, gDesc:0, resumeMin:5, autoSplit:true, softBack:false, pick:'newest',
+              block:'cover, karaoke, …', announce:true, annText:'…', keepAlive:true, lockCtl:true,
+              quota:{day, used} },             // quota day = Pacific time (YouTube's reset)
+  items: { [id]: Item },
+  queue: [id…], pos: 0, roundNo: 1,
+  log:  [{id, t, c, at, plays, soft, sdrop?, from, auto?, restored?}],   // newest first
+  subs: [{id, kind:'channel'|'playlist'|'artist'|'search', q, cid?, name, created, since,
+          lastCheck, added, last, err?, retryAt?, paused?}]
+}
+Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft, sdrop?,
+         status: 'active'|'hard'|'keep'|'ignore'|'dropped'|'bad'|'split',
+         src: 'link'|'sub'|'discover'|'split', last?, keptAt?, retiredAt?, err?, resume?, sub?,
+         x? /*text to embed*/, s?, e?, chap?, part?, parts? /*split parts*/ }
+```
+Split part ids are `VIDEOID@start`; `vidOf(id)`, `th(id)` and `yurl(id)` handle them (the link gets `&t=…s`).
+
+## 5. Code map (`index.html`, one `<script>` block wrapped in `{ }`)
+In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, `fill`, `newRound`, `replaceSlot`, `ensureQueue`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, boot.
+
+- The YouTube IFrame API is loaded only on the first "Start listening" (privacy: nothing goes to Google before that). No Google Fonts (system fonts).
+- `?test` in the URL exposes `window.__c` (state accessors and a few functions) for the tests.
+
+## 6. Constraints and decisions (so nobody re-explores them)
+- **No server** by user choice → no scraping, no audio extraction, no background jobs; scheduled things run when the app is opened.
+- **Not hostable as a Claude artifact** (its security policy blocks YouTube iframes and API calls), hence GitHub Pages.
+- **Locked-screen playback** depends on Brave's background-play setting. Extras: auto-resume if paused while hidden (`keepAlive`), and a silent audio loop + MediaSession for lock-screen next/pause (`lockCtl`). Not verified on the device by the developer.
+- **Rejected:** custom lock-screen swipe buttons (MediaSession only has fixed media icons, too messy); a data saver via a tiny player (user didn't want it); caching or replaying the YouTube buffer (impossible: cross-origin iframe, one-time stream URLs); a "New" boost in sampling; a cooldown for Later; duplicate detection across different uploads of the same song.
+- **Privacy/legal** (Germany): a private, non-commercial tool → no Impressum needed (§ 5 DDG). `noindex` is set, there are no Google Fonts, and YouTube loads only after a tap.
+
+## 7. Working on it
+1. Edit `crate/index.html`. Keep it one file, with no build step and no external assets beyond the YouTube API, jsDelivr/Hugging Face (embeddings) and i.ytimg.com thumbnails.
+2. Bump the version string (it appears twice, as `vX.Y · YYYY-MM-DD`).
+3. Syntax check: extract the last `<script>` and run `node --check`.
+4. Run the tests (below). When adding a setting, also add it to the seed in `tests/test_backup.py`, otherwise the "exact backup" check flags the newly defaulted key.
+5. Commit and push to `main`. Pages updates in about 1 minute, and the phone may cache for up to 10 minutes; the user checks the version label.
+
+### Tests
+```bash
+pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
+python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round
+python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
+```
+Both serve the repository on localhost, block all external traffic, and replace YouTube with a fake player (`window.__yt`, with `__speed` for fast-forward and `__yt.end()`) and a mocked Data API.

@@ -142,7 +142,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.6 · 2026-12-03</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.7 · 2026-12-03</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -256,7 +256,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.6 · 2026-12-03</div>
+    <div class="note">Crate v2.7 · 2026-12-03</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -431,7 +431,9 @@ function act(kind,id){id=id||(preview?preview.id:cur()&&cur().id);const it=S.ite
  else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();if(!isCur)replaceSlot(id);toast('Hard keep: in Keeps, out of rotation',true)}
  else if(kind==='revive'){it.status='active';it.plays=0;it.soft=0;it.sdrop=0;delete it.err;toast('Back in rotation',true)}
  save();render()}
-function playNow(id){if(!ok(id))return;const i=S.queue.indexOf(id);if(i>=0)S.pos=i;else{S.queue.splice(S.pos+1,0,id);S.pos=S.queue.length>1?S.pos+1:0}preview=null;show('play');if(!started)start();else load();save()}
+function playNow(id){if(!ok(id))return;const i=S.queue.indexOf(id);if(i>=0)S.pos=i;else{S.queue.splice(S.pos+1,0,id);S.pos=S.queue.length>1?S.pos+1:0;
+ /* keep the round at its set length: the last other song goes back to the backlog */
+ const size=Math.max(1,+S.settings.round||10);while(S.queue.length>size){let k=S.queue.length-1;if(k===S.pos)k--;S.queue.splice(k,1);if(k<S.pos)S.pos--}}preview=null;show('play');if(!started)start();else load();save()}
 function restoreDrop(idx){const e=S.log[idx];if(!e)return;const it=S.items[e.id];if(it){snap(e.id);it.status='active';it.plays=0;it.soft=0;it.sdrop=0}e.restored=Date.now();save();render();toast('Restored to rotation',true)}
 
 /* ---------- YouTube Data API ---------- */

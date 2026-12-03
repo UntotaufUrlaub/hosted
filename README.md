@@ -1,9 +1,10 @@
 # hosted
 
-Small personal web projects, one per folder, served with GitHub Pages.
+Small personal web projects, one per folder, served with GitHub Pages at `https://untotaufurlaub.github.io/hosted/<folder>/`.
 
 | Folder | What it is |
 |---|---|
-| [`crate/`](crate/) | Crate: YouTube music discovery and collection tool (rounds, swipe to drop / soft keep / hard keep, buckets, drop log, discover) |
+| [`crate/`](crate/) | **Crate**, a YouTube music discovery and collection app for the phone: looping rounds, swipe to drop / soft drop / soft keep / hard keep, play limits with buckets, duel mode, subscriptions, Discover, splitting mixes into songs. See [`crate/README.md`](crate/README.md). |
 
-Live at `https://untotaufurlaub.github.io/hosted/<folder>/` once Pages is on (Settings → Pages → Deploy from a branch → `main` / root).
+Pages setup: Settings → Pages → Deploy from a branch → `main` / root. `.nojekyll` makes GitHub serve the files as they are.
+For Claude sessions taking over: see [`CLAUDE.md`](CLAUDE.md).

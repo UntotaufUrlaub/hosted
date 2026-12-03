@@ -1,0 +1,162 @@
+"""Crate browser test, see crate/README.md section 7. Run: python3 crate/tests/test_features.py"""
+import json, subprocess, time, sys, re
+from urllib.parse import urlparse, parse_qs
+from playwright.sync_api import sync_playwright
+import os
+ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),"..",".."))
+CHROME=os.environ.get("CHROME","/usr/bin/google-chrome")
+TMP=os.environ.get("TMPDIR","/tmp")
+
+srv = subprocess.Popen([sys.executable,"-m","http.server","8766","--directory",ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+URL="http://localhost:8766/crate/?test"
+FAKE_YT = """
+window.YT={Player:function(id,opts){const self=this;let st=-1,t=0,start=0,end=null,dur=200,timer=null;self.calls=[];window.__yt=self;
+ const emit=s=>{st=s;opts.events.onStateChange&&opts.events.onStateChange({data:s})};
+ self.loadVideoById=o=>{if(typeof o==='string')o={videoId:o};self.calls.push(o);start=o.startSeconds||0;end=o.endSeconds||null;t=start;dur=window.__dur||200;clearInterval(timer);emit(1);
+  timer=setInterval(()=>{if(st!==1)return;t+=window.__speed||0;if((end&&t>=end)||t>=dur){clearInterval(timer);emit(0)}},100)};
+ self.end=()=>{clearInterval(timer);emit(0)};self.getCurrentTime=()=>t;self.getDuration=()=>dur;self.getPlayerState=()=>st;self.playVideo=()=>emit(1);self.pauseVideo=()=>emit(2);self.stopVideo=()=>{st=5};self.seekTo=x=>{t=x};
+ setTimeout(()=>opts.events.onReady&&opts.events.onReady(),10)}};
+setTimeout(()=>window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady(),0);"""
+MIX_DESC="Best of chill\n0:00 Kiasmos - Blurred\n6:10 Bonobo - Kerala\n11:45 Nils Frahm - Says\n17:30 Air - Alone in Kyoto"
+def api(route):
+    u=urlparse(route.request.url); q=parse_qs(u.query)
+    if u.path.endswith("/videos"):
+        items=[]
+        for vid in q["id"][0].split(","):
+            mix=vid.startswith("MIX") or vid=="vid00000099"
+            items.append({"id":vid,"snippet":{"title":("Chill Mix "+vid) if mix else "Artist Z - Song "+vid,"channelTitle":"Chan","channelId":"UCchan0000000000000000ab","categoryId":"10","publishedAt":"2026-01-01T00:00:00Z","liveBroadcastContent":"none","description":MIX_DESC if mix else "","tags":[]},
+              "contentDetails":{"duration":"PT25M" if mix else "PT3M30S"},"status":{"embeddable":True},"statistics":{"viewCount":"10"}})
+        return route.fulfill(status=200,content_type="application/json",body=json.dumps({"items":items}))
+    return route.fulfill(status=404,content_type="application/json",body='{"error":{"message":"not mocked"}}')
+def router(route):
+    url=route.request.url
+    if url.startswith("http://localhost"): return route.continue_()
+    if "youtube.com/iframe_api" in url: return route.fulfill(status=200,content_type="text/javascript",body=FAKE_YT)
+    if "googleapis.com/youtube" in url: return api(route)
+    return route.abort()
+items={}
+def add(i,t,c,status="active",**kw):
+    vid=f"vid{i:08d}"; base=dict(id=vid,t=t,c=c,cid="UC"+c,d=200,added=1764000000000+i,plays=0,soft=0,status=status,src="link"); base.update(kw); items[vid]=base; return vid
+for i in range(12): add(i,f"Artist {i%4} - Song {i}",f"Chan{i%4}")
+for i in range(12,16): add(i,f"Kept {i%2} - Tune {i}",f"K{i%2}",status="keep",plays=8,soft=1)
+mix=add(99,"Chill Mix","MixChan",d=1500); items[mix]["d"]=1500
+state={"settings":{"key":"AIzaFAKE","round":5,"max":10,"bonus":2,"rotate":1,"countAfter":30,"minDur":60,"chLimit":200,"gArt":0,"gDesc":0,"resumeMin":5,"autoSplit":True,"pick":"newest","block":"cover","announce":False,"annText":"x","keepAlive":True,"lockCtl":False,"quota":{"day":"","used":0}},
+ "items":items,"queue":[],"pos":0,"roundNo":1,"log":[],"subs":[]}
+fails=[]
+V=lambda x:str(x).split("@")[0]
+def check(c,m):
+    print(("PASS " if c else "FAIL ")+m)
+    if not c: fails.append(m)
+with sync_playwright() as p:
+    b=p.chromium.launch(**({"executable_path":CHROME} if os.path.exists(CHROME) else {}),headless=True)
+    ctx=b.new_context(); ctx.route("**/*",router); pg=ctx.new_page()
+    errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    pg.goto("http://localhost:8766/"); pg.evaluate("s=>localStorage.setItem('crate.v1',s)",json.dumps(state))
+    pg.goto(URL); pg.wait_for_timeout(500)
+    S=lambda: pg.evaluate("__c.S()")
+    calls=lambda: pg.evaluate("window.__yt?__yt.calls:[]")
+    pg.evaluate("window.__speed=0")
+    pg.click("#start"); pg.wait_for_timeout(600)
+    s=S(); check(len(s["queue"])==5, "round has 5 songs")
+    check(calls() and calls()[-1]["videoId"]==V(s["queue"][s["pos"]]), "start plays the current song")
+    # ---- Later
+    cur=s["queue"][s["pos"]]; s["items"][cur]["plays"]
+    pg.evaluate(f"(()=>{{const S=__c.S();S.items['{cur}'].plays=4;S.items['{cur}'].soft=1;__c.save()}})()")
+    pg.click("#later"); pg.wait_for_timeout(400); s=S()
+    check(cur not in s["queue"] and len(s["queue"])==5, "Later: song left the round, round still has 5")
+    check(s["items"][cur]["status"]=="active" and s["items"][cur]["plays"]==4 and s["items"][cur]["soft"]==1, "Later: song is back in backlog with plays and soft keep kept")
+    check(calls()[-1]["videoId"]==V(s["queue"][s["pos"]]), "Later: the replacement starts playing")
+    pg.click("#undo"); pg.wait_for_timeout(400); s=S()
+    check(cur in s["queue"], "Undo puts it back in the round")
+    # ---- play-through counting
+    pg.evaluate("window.__speed=60"); pg.wait_for_timeout(2500); pg.evaluate("window.__speed=0"); s=S()
+    check(sum(i["plays"] for i in s["items"].values() if i["status"]=="active")>4, "songs play through and get counted")
+    # ---- split (manual, via mocked API) on the mix
+    pg.evaluate(f"window.__dur=1500;__c.playNow('{mix}')"); pg.wait_for_timeout(500)
+    check(calls()[-1]["videoId"]==V(mix), "mix is playing")
+    check(len(S()["queue"])==5, "Play now keeps the round at its set length")
+    pg.click("[data-a=split]"); pg.wait_for_timeout(800); s=S()
+    parts=[k for k in s["items"] if k.startswith(mix+"@")]
+    check(len(parts)==4 and s["items"][mix]["status"]=="split", f"split created {len(parts)} parts, mix marked split")
+    p2=mix+"@370"; check(s["items"].get(p2,{}).get("t")=="Chill Mix · Bonobo - Kerala", "part title = video title · chapter name")
+    check(mix not in s["queue"], "the mix left the round")
+    pg.evaluate(f"__c.playNow('{p2}')"); pg.wait_for_timeout(400)
+    c=calls()[-1]; check(c.get("videoId")==mix and c.get("startSeconds")==370 and c.get("endSeconds")==705, f"part plays its section: {c}")
+    pg.evaluate("window.__speed=200"); pg.wait_for_timeout(2500); pg.evaluate("window.__speed=0"); s=S()
+    check(s["items"][p2]["plays"]>=1, "part got its own play count")
+    th=pg.evaluate(f"__c.th('{p2}')"); yu=pg.evaluate(f"__c.yurl('{p2}')")
+    check(th.endswith(f"/vi/{mix}/mqdefault.jpg") and yu.endswith(f"v={mix}&t=370s"), "thumbnail and link of a part point to the right video and time")
+    # ---- auto-split on import
+    pg.click("#nav [data-v=lib]"); pg.fill("#links","https://youtu.be/MIX00000002"); pg.click("#add"); pg.wait_for_timeout(1200)
+    msg=pg.inner_text("#addst"); s=S()
+    check("Split 1 long video" in msg and len([k for k in s["items"] if k.startswith("MIX00000002@")])==4, "import auto-splits a mix: "+msg)
+    # ---- unsplit
+    pg.click("[data-lf=split]"); pg.wait_for_timeout(200)
+    pg.click(f"[data-id='MIX00000002'] [data-a=unsplit]"); pg.wait_for_timeout(300); s=S()
+    check(s["items"]["MIX00000002"]["status"]=="active" and not [k for k in s["items"] if k.startswith("MIX00000002@")], "undo split restores the mix and removes its parts")
+    # ---- duel
+    pg.click("#nav [data-v=keeps]"); pg.click("[data-kf=keep]"); pg.click("[data-a=duel]"); pg.wait_for_timeout(500)
+    d=pg.evaluate("__c.duel()"); check(d and d["a"] and d["b"] and d["a"]!=d["b"], "duel shows a pair")
+    ka=lambda v: pg.evaluate(f"__c.artistKey(__c.S().items['{v}'])")
+    check(ka(d["a"])==ka(d["b"]), "pair is from the same artist when possible")
+    check(calls()[-1]["videoId"]==V(d["a"]), "left song plays first")
+    before={k:v["plays"] for k,v in S()["items"].items()}
+    pg.evaluate("window.__speed=100"); pg.wait_for_timeout(2500); pg.evaluate("window.__speed=0")
+    vids=[c["videoId"] for c in calls()[-4:]]; check(d["a"] in vids and d["b"] in vids, "the two songs alternate")
+    after={k:v["plays"] for k,v in S()["items"].items()}
+    check(after[d["a"]]==before[d["a"]] and after[d["b"]]==before[d["b"]], "duel plays are not counted")
+    pg.wait_for_timeout(1100)
+    d=pg.evaluate("__c.duel()"); left=d["a"]; pg.click(".dc >> nth=0 >> [data-da=keep]"); pg.wait_for_timeout(300); s=S()
+    check(s["items"][left]["status"]=="hard", "Keep left → hard keep")
+    d2=pg.evaluate("__c.duel()"); check(d2["a"]!=left and d2["b"]!=left, "a new pair without the kept song")
+    pg.click("[data-da=undo]"); pg.wait_for_timeout(300); s=S()
+    check(s["items"][left]["status"]=="keep" and pg.evaluate("__c.duel().a")==left, "Undo in duel restores the song and the pair")
+    d=pg.evaluate("__c.duel()"); pg.click("[data-da=skip]"); pg.wait_for_timeout(300); d3=pg.evaluate("__c.duel()")
+    check(sorted([d3["a"],d3["b"]])!=sorted([d["a"],d["b"]]) and all(S()["items"][x]["status"]=="keep" for x in (d["a"],d["b"])), "Undecided → new pair, both stay")
+    right=d3["b"]; pg.click(".dc >> nth=1 >> [data-da=drop]"); pg.wait_for_timeout(300); s=S()
+    check(s["items"][right]["status"]=="dropped" and s["log"][0]["id"]==right, "Drop right → dropped and logged")
+    pg.click("#dclose"); pg.wait_for_timeout(400)
+    check(pg.evaluate("__c.duel()")==None and calls()[-1]["videoId"]==V(S()["queue"][S()["pos"]]), "closing the duel resumes the round")
+    # ---- softBack setting
+    pg.click("#nav [data-v=play]"); pg.wait_for_timeout(300)
+    pg.evaluate("(()=>{const S=__c.S();S.settings.softBack=true;for(const i of Object.values(S.items))if(i.status==='active'){i.plays=0;i.soft=0;i.sdrop=0}__c.save()})()")
+    pg.evaluate("__c.playNow(__c.S().queue[0])"); pg.wait_for_timeout(300)
+    cur=S()["queue"][S()["pos"]]; sk=S()["items"][cur]["soft"]
+    pg.click(".acts [data-a=soft]"); pg.wait_for_timeout(300); s=S()
+    check(cur in s["queue"] and calls()[-1]["videoId"]==V(cur) and s["items"][cur]["soft"]==sk+1, "softBack: soft-kept song keeps playing")
+    pg.evaluate("__yt.end()"); pg.wait_for_timeout(400); s=S()
+    check(cur not in s["queue"] and s["items"][cur]["status"]=="active" and len(s["queue"])==5, "softBack: after it ends it's back in the backlog, round stays full")
+    cur=s["queue"][s["pos"]]
+    pg.click(".acts [data-a=sdrop]"); pg.wait_for_timeout(300); s=S()
+    check(cur not in s["queue"] and s["items"][cur]["status"]=="active" and s["items"][cur]["sdrop"]>=1 and calls()[-1]["videoId"]==V(s["queue"][s["pos"]]), "softBack: soft drop sends it back right away and plays the replacement")
+    pg.click("#undo"); pg.wait_for_timeout(300); s=S()
+    check(cur in s["queue"], "softBack: undo brings it back into the round")
+    pg.evaluate("(()=>{const S=__c.S();S.settings.softBack=false;for(const i of Object.values(S.items))if(i.status==='active'){i.plays=0;i.soft=0;i.sdrop=0}__c.save()})()")
+    pg.evaluate("__c.playNow(__c.S().queue[0])"); pg.wait_for_timeout(300)
+    cur=S()["queue"][S()["pos"]]
+    pg.click(".acts [data-a=sdrop]"); pg.wait_for_timeout(300); s=S()
+    check(cur in s["queue"], "setting off: soft drop keeps the song in the round (old behaviour)")
+    # ---- swipe directions
+    pg.click("#nav [data-v=play]"); pg.wait_for_timeout(200)
+    pg.evaluate("(()=>{const S=__c.S();for(const i of Object.values(S.items))if(i.status==='active'){i.plays=0;i.soft=0;i.sdrop=0}__c.save()})()")
+    def swipe(dx,dy):
+        bx=pg.locator("#card .meta").bounding_box(); x=bx["x"]+bx["width"]/2; y=bx["y"]+bx["height"]/2
+        pg.mouse.move(x,y); pg.mouse.down(); 
+        for k in range(1,9): pg.mouse.move(x+dx*k/8,y+dy*k/8)
+        pg.mouse.up(); pg.wait_for_timeout(500)
+    for (dx,dy,what) in ((150,0,"hard"),(0,-150,"soft"),(0,150,"sdrop"),(-150,0,"drop")):
+        cur=S()["queue"][S()["pos"]]; before=S()["items"][cur]
+        swipe(dx,dy); it=S()["items"][cur]
+        ok_={"hard":it["status"]=="hard","soft":it["soft"]==before["soft"]+1,"sdrop":it.get("sdrop",0)==before.get("sdrop",0)+1,"drop":it["status"]=="dropped"}[what]
+        check(ok_, f"swipe {'right' if dx>0 else 'left' if dx<0 else 'up' if dy<0 else 'down'} = {what}")
+    # ---- New round
+    old=S()["queue"]; rn=S()["roundNo"]
+    pg.click("#nav [data-v=play]"); pg.wait_for_timeout(300); pg.click("#reroll"); pg.wait_for_timeout(600); s=S()
+    check(len(s["queue"])==5 and not set(old)&set(s["queue"]) and s["roundNo"]==rn+1, "New round: 5 fresh songs, none from before")
+    check(all(s["items"][x]["status"]=="active" for x in old if x in s["items"] and S()["items"][x]["status"]!="split"), "old round songs are back in the backlog")
+    check(calls()[-1]["videoId"]==V(s["queue"][0]), "new round starts playing")
+    pg.click("#undo"); pg.wait_for_timeout(400); s=S()
+    check(s["queue"]==old and s["roundNo"]==rn, "Undo restores the previous round")
+    check(not errs, "no page errors: "+"; ".join(errs[:3]))
+    b.close()
+srv.terminate(); print("\nRESULT:","ALL PASSED" if not fails else f"{len(fails)} FAILED")
