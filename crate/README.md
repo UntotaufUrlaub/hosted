@@ -101,6 +101,13 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - Keeps tab: Hard keeps / Keep suggestions / Ignore. Export: copy links, CSV, JSON, and "Open on YouTube" via `watch_videos?video_ids=` (50 per link; it can be saved as a YouTube playlist).
 - Drops tab: every drop with its date and plays, including auto-drops. Restore sets the counts to 0.
 
+### List order (Library, Keeps, Drops)
+- An **order row** under each list: **Newest** (default), **By artist**, **Similar**. One choice shared by all three tabs, remembered in `localStorage` `crate.ord` (not in backups). Library → "This round" always stays in play order.
+- Newest: Library by `added`; Hard keeps by `keptAt`; Keep suggestions / Ignore by `keptAt || retiredAt`; Drops by drop time (the log is newest first).
+- By artist: groups by `artistKey`, header shows `artistName` (original spelling). Biggest groups first; inside a group, the Newest order.
+- Similar (`groupList`): one pass in Newest order. A song joins the group its artist is already in; otherwise the group whose summed embedding has cosine ≥ `SIM_T` (0.5) with it, else starts a new group. Inside a group, songs are ordered artist by artist. Groups are labelled with their top 3 artists; single-song groups go into a final "No close match". Songs without an embedding can only group by artist; if under 80 % of the list has one, a note offers "Compute embeddings now".
+- Exports (copy, CSV, JSON, Open on YouTube) keep the Newest order.
+
 ### Saving, backup, multiple tabs
 - State lives in `localStorage['crate.v1']` (about 2 MB for 8,000 songs). It's written only when something changed (`dirty`), on a 250 ms debounce, immediately when the page is hidden, and on `pagehide`. `navigator.storage.persist()` is requested.
 - If another tab writes, this tab **adopts** that state (`storage` event) instead of overwriting it later.
@@ -150,7 +157,7 @@ In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`)
 ### Tests
 ```bash
 pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
-python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round
+python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order
 python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
 ```
 Both serve the repository on localhost, block all external traffic, and replace YouTube with a fake player (`window.__yt`, with `__speed` for fast-forward and `__yt.end()`) and a mocked Data API.

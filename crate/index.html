@@ -86,6 +86,9 @@ nav button.on{color:var(--ink)}nav button.on svg{stroke:var(--acc)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:10px 0}
 .chips button{flex:none;min-height:36px;border-radius:999px;font-size:14px;padding:0 12px}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips.ord{margin:4px 0 2px}.chips.ord button{min-height:32px;font-size:13px}
+.gh{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:16px 0 4px;border-bottom:1px solid var(--line)}
+.gh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ul.list{list-style:none;margin:0;padding:0}
 .row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .row img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
@@ -143,7 +146,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.9 · 2026-12-03</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.10 · 2026-12-03</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -190,12 +193,14 @@ label.ck input{width:20px;height:20px;flex:none}
   </details>
   <div class="chips" id="lchips"></div>
   <input id="lq" type="search" placeholder="Search title or channel">
+  <div class="chips ord" id="lord"></div>
   <ul class="list" id="llist"></ul>
 </section>
 
 <section class="view" id="v-keeps">
   <div class="chips" id="kchips"></div>
   <div id="kexp" class="brow"></div>
+  <div class="chips ord" id="kord"></div>
   <ul class="list" id="klist"></ul>
 </section>
 
@@ -219,6 +224,7 @@ label.ck input{width:20px;height:20px;flex:none}
 
 <section class="view" id="v-log">
   <div class="sec" style="margin-top:6px"><h3>Drop log <small id="lcount"></small></h3></div>
+  <div class="chips ord" id="dord"></div>
   <div id="dlog"></div>
 </section>
 
@@ -257,7 +263,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.9 · 2026-12-03</div>
+    <div class="note">Crate v2.10 · 2026-12-03</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -318,6 +324,8 @@ function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){
 /* artist key: "Artist - Song" titles win over the channel name (labels, compilations); Topic channels use the channel */
 function artistKey(it){const parts=(it.chap||it.t||'').split(/\s+[-–—|]\s+/);const raw=parts.length>1?parts[0]:cleanName(it.c);
  return (raw.toLowerCase().split(/\s+(?:feat\.?|ft\.?|x|&|and)\s+|,\s*/)[0].replace(/[^\p{L}\p{N}]+/gu,' ').trim())||(it.c||'').toLowerCase()}
+function artistName(it){const parts=(it.chap||it.t||'').split(/\s+[-–—|]\s+/);const raw=parts.length>1?parts[0]:cleanName(it.c);
+ return raw.split(/\s+(?:feat\.?|ft\.?|x|&|and)\s+|,\s*/i)[0].trim()||it.c||'?'}
 const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
 function wpick(arr,wf){let tot=0;const w=arr.map(x=>{const v=wf(x);tot+=v;return v});let r=Math.random()*tot,k=0;while(k<arr.length-1&&(r-=w[k])>0)k++;return k}
 /* fill a round: each pick is themed with probability max(artist, description); the distance mixes both by their ratio */
@@ -690,6 +698,30 @@ function renderPlay(){const it=preview||cur(),max=+S.settings.max||10;
  $('#rinfo').textContent=live+' in play · '+all().filter(i=>i.status==='active').length+' in backlog';
  $('#strip').innerHTML=S.queue.map((id,i)=>{const x=S.items[id];if(!x)return'';return'<button data-a="jump" data-i="'+i+'" class="'+(i===S.pos&&!preview?'cur ':'')+(ok(id)?'':'gone')+'"><img loading="lazy" src="'+th(id,'default')+'" alt=""><span>'+esc(x.t)+'</span></button>'}).join('')||'<div class="empty" style="flex:1"><b>Empty crate</b>Paste some YouTube links in Library to start.</div>';
  const a=all();$('#hstat').innerHTML=a.filter(i=>i.status==='active').length+' to hear<br>'+a.filter(i=>i.status==='hard').length+' kept';renderPP()}
+/* list order: newest (default), by artist, or by similarity */
+let ord='date';try{ord=localStorage.getItem('crate.ord')||'date'}catch(e){}
+const ORD={date:'Newest',artist:'By artist',sim:'Similar'},SIM_T=0.5;
+function groupList(list,mode){if(mode==='artist'){const m=new Map();for(const it of list){const k=artistKey(it);if(!m.has(k))m.set(k,{label:artistName(it),items:[]});m.get(k).items.push(it)}
+  return[...m.values()].sort((a,b)=>b.items.length-a.items.length)}
+ if(mode!=='sim')return[{label:'',items:list}];
+ const cl=[],byA=new Map();
+ for(const it of list){const k=artistKey(it),v=EMB.map.get(it.id);let c=byA.get(k);
+  if(!c&&v){let bs=SIM_T;for(const x of cl)if(x.v){const s=dot(v,x.v)/Math.sqrt(dot(x.v,x.v));if(s>bs){bs=s;c=x}}}
+  if(!c){c={items:[],v:null,arts:new Map()};cl.push(c)}
+  c.items.push(it);byA.set(k,c);const a=c.arts.get(k)||{n:0,name:artistName(it)};a.n++;c.arts.set(k,a);
+  if(v){if(!c.v)c.v=new Float32Array(v.length);for(let i=0;i<v.length;i++)c.v[i]+=v[i]}}
+ const big=[],lone=[];
+ for(const c of cl){if(c.items.length<2){lone.push(...c.items);continue}
+  const ar=[...c.arts.entries()].sort((a,b)=>b[1].n-a[1].n),rank=new Map(ar.map(([k],i)=>[k,i]));
+  c.items.sort((a,b)=>rank.get(artistKey(a))-rank.get(artistKey(b)));
+  big.push({label:ar.slice(0,3).map(x=>x[1].name).join(' · ')+(ar.length>3?' +'+(ar.length-3):''),items:c.items})}
+ big.sort((a,b)=>b.items.length-a.items.length);if(lone.length)big.push({label:'No close match',items:lone});return big}
+function ordChips(el,hide){const e=$(el);if(!e)return;e.style.display=hide?'none':'';e.innerHTML=hide?'':Object.keys(ORD).map(k=>'<button data-ord="'+k+'" class="'+(ord===k?'on':'')+'">'+ORD[k]+'</button>').join('')}
+function simNote(list){if(ord!=='sim'||!list.length)return'';const n=list.filter(i=>EMB.map.has(i.id)).length;if(n>=list.length*0.8)return'';
+ return'<li class="note" style="padding:8px 0">'+n+' of '+list.length+' songs have a description embedding, so the rest are grouped by artist only. <button data-a="embnow" style="margin-top:6px;width:100%">Compute embeddings now</button></li>'}
+function grouped(list,lim,rowFn,tag){const gs=groupList(list,ord);let out='',k=0;
+ for(const g of gs){if(k>=lim)break;if(g.label)out+='<'+tag+' class="gh"><span>'+esc(g.label)+'</span><span>'+g.items.length+'</span></'+tag+'>';for(const it of g.items){if(k++>=lim)break;out+=rowFn(it)}}
+ return out}
 const row=(it,acts)=>'<li class="row" data-id="'+esc(it.id)+'"><img loading="lazy" src="'+th(it.id,'default')+'" alt=""><div class="rt"><b>'+esc(it.t)+'</b><span>'+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+'</small></div><div class="ra">'+acts+'</div></li>';
 const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+ICON[{playnow:'play',drop:'drop',hard:'hard',soft:'soft',revive:'back',unsplit:'back'}[a]]+'</button>';
 const LF={active:'Backlog',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Ignore',bad:'Unplayable',split:'Split mixes',all:'All'};
@@ -699,7 +731,7 @@ function renderLib(){renderSubs();const a=all();const cnt=k=>k==='all'?a.length:
  const q=$('#lq').value.trim().toLowerCase();let list=lf==='all'?a:lf==='new'?a.filter(isNewSub):lf==='round'?S.queue.filter(ok).map(id=>S.items[id]):a.filter(i=>i.status===lf);
  if(q)list=list.filter(i=>(i.t+' '+i.c).toLowerCase().includes(q));if(lf!=='round')list.sort((x,y)=>y.added-x.added);
  const acts=i=>i.status==='split'?B('unsplit','','Undo split'):i.status==='active'?B('playnow','','Play now')+B('hard','h','Hard keep')+B('drop','d','Drop'):i.status==='hard'?B('revive','','Back to rotation'):i.status==='dropped'?B('revive','','Restore'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
- $('#llist').innerHTML=list.slice(0,lmax).map(i=>row(i,acts(i))).join('')+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
+ ordChips('#lord',lf==='round');$('#llist').innerHTML=(lf==='round'?list.slice(0,lmax).map(i=>row(i,acts(i))).join(''):simNote(list)+grouped(list,lmax,i=>row(i,acts(i)),'li'))+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
 const KF={hard:'Hard keeps',keep:'Keep suggestions',ignore:'Ignore'};
 function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(k=>'<button data-kf="'+k+'" class="'+(kf===k?'on':'')+'">'+KF[k]+' '+a.filter(i=>i.status===k).length+'</button>').join('');
  const list=exportKeeps(kf);
@@ -708,9 +740,9 @@ function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(
  if(kf==='keep'&&list.length>=2)ex='<button class="pri" data-a="duel" style="flex-basis:100%">Duel: compare two at a time</button>'+ex;
  $('#kexp').innerHTML=ex;
  const acts=i=>kf==='hard'?'<a href="'+yurl(i.id)+'" target="_blank" rel="noopener" aria-label="Open on YouTube"><button tabindex="-1" class="ghost" style="width:40px;padding:0">'+ICON.out+'</button></a>'+B('revive','','Back to rotation'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
- $('#klist').innerHTML=list.map(i=>row(i,acts(i))).join('')||'<li class="empty"><b>Empty</b>'+(kf==='hard'?'Swipe a song up to hard keep it.':'Songs land here after '+S.settings.max+' plays.')+'</li>'}
+ ordChips('#kord',!list.length);$('#klist').innerHTML=(list.length?simNote(list)+grouped(list,1e9,i=>row(i,acts(i)),'li'):'')||'<li class="empty"><b>Empty</b>'+(kf==='hard'?'Swipe a song up to hard keep it.':'Songs land here after '+S.settings.max+' plays.')+'</li>'}
 function renderLog(){$('#lcount').textContent=S.log.length+' dropped';
- $('#dlog').innerHTML=S.log.map((e,i)=>'<div class="lg"><div><b>'+esc(e.t)+'</b><span>'+esc(e.c)+' · '+fmtD(e.at)+' · after '+e.plays+' play'+(e.plays===1?'':'s')+(e.auto?' · auto-dropped after '+e.sdrop+' soft drop'+(e.sdrop>1?'s':''):'')+(e.restored?' · restored':'')+'</span></div><div class="ra"><a href="'+yurl(e.id)+'" target="_blank" rel="noopener" aria-label="Open on YouTube"><button tabindex="-1" class="ghost" style="width:40px;padding:0">'+ICON.out+'</button></a>'+(e.restored||(S.items[e.id]&&S.items[e.id].status!=='dropped')?'':'<button data-a="restore" data-i="'+i+'" aria-label="Restore">'+ICON.back+'</button>')+'</div></div>').join('')||'<div class="empty"><b>No drops yet</b>Swipe a song left to drop it. It shows up here.</div>'}
+ ordChips('#dord',!S.log.length);const lgi=new Map(S.log.map((e,i)=>[e,i]));$('#dlog').innerHTML=grouped(S.log,1e9,e=>{const i=lgi.get(e);return '<div class="lg"><div><b>'+esc(e.t)+'</b><span>'+esc(e.c)+' · '+fmtD(e.at)+' · after '+e.plays+' play'+(e.plays===1?'':'s')+(e.auto?' · auto-dropped after '+e.sdrop+' soft drop'+(e.sdrop>1?'s':''):'')+(e.restored?' · restored':'')+'</span></div><div class="ra"><a href="'+yurl(e.id)+'" target="_blank" rel="noopener" aria-label="Open on YouTube"><button tabindex="-1" class="ghost" style="width:40px;padding:0">'+ICON.out+'</button></a>'+(e.restored||(S.items[e.id]&&S.items[e.id].status!=='dropped')?'':'<button data-a="restore" data-i="'+i+'" aria-label="Restore">'+ICON.back+'</button>')+'</div></div>'},'div')||'<div class="empty"><b>No drops yet</b>Swipe a song left to drop it. It shows up here.</div>'}
 function renderDisc(){$('#dsrc').innerHTML=Object.keys(SRC).map(k=>'<button data-ds="'+k+'" class="'+(dsel.src.has(k)?'on':'')+'">'+SRC[k]+'</button>').join('');
  $('#dmode').innerHTML=Object.keys(MODES).map(k=>'<button data-dm="'+k+'" class="'+(dsel.mode===k?'on':'')+'">'+MODES[k]+'</button>').join('');
  const n=disc.filter(d=>d.pick&&!S.items[d.id]).length;$('#dall').disabled=!n;$('#dall').textContent=n?'Add '+n+' picked':'Add picked';
@@ -723,6 +755,7 @@ function render(){renderPlay();if(view==='duel')renderDuel();if(view==='lib')ren
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-lf],[data-kf],[data-ds],[data-dm]');if(!t)return;
+ if(t.dataset.ord){ord=t.dataset.ord;try{localStorage.setItem('crate.ord',ord)}catch(e){}lmax=150;return render()}
  if(t.dataset.v)return show(t.dataset.v);
  if(t.dataset.lf){lf=t.dataset.lf;lmax=150;return renderLib()}
  if(t.dataset.kf){kf=t.dataset.kf;return renderKeeps()}
@@ -741,6 +774,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(a==='unsplit')return unsplit(id);
  if(a==='restart'){const it=cur();if(it){it.resume=0;save()}if(ready&&loadedId&&it&&loadedId===it.id)player.seekTo(0,true);renderPlay();return toast('Starting from the beginning')}
  if(a==='more'){lmax+=300;return renderLib()}
+ if(a==='embnow'){t.disabled=true;t.textContent='Computing… (first time downloads ~30 MB)';return embedAll(true).then(render)}
  if(a==='restore')return restoreDrop(+t.dataset.i);
  if(a==='pv')return preview_(id);
  if(a==='pick'){const d=disc.find(x=>x.id===id);if(d)d.pick=!d.pick;return renderDisc()}
@@ -799,7 +833,7 @@ if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 /* test hook, only with ?test in the address */
-if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,duel:()=>duel,playNow,th,yurl,artistKey,save};
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,EMB,groupList,duel:()=>duel,playNow,th,yurl,artistKey,save};
 }
 </script>
 </body>

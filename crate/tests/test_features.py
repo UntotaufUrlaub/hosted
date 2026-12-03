@@ -166,6 +166,28 @@ with sync_playwright() as p:
     check(calls()[-1]["videoId"]==V(s["queue"][0]), "new round starts playing")
     pg.click("#undo"); pg.wait_for_timeout(400); s=S()
     check(s["queue"]==old and s["roundNo"]==rn, "Undo restores the previous round")
+    # ---- list order: by artist / similar
+    pg.click("#nav [data-v=lib]"); pg.wait_for_timeout(200); pg.click("[data-lf=active]"); pg.wait_for_timeout(200)
+    pg.click("#lord [data-ord=artist]"); pg.wait_for_timeout(200)
+    hs=pg.eval_on_selector_all("#llist .gh span:first-child","e=>e.map(x=>x.textContent)")
+    check(len(hs)>=2 and len(hs)==len(set(hs)), "By artist: one header per artist "+str(hs[:5]))
+    ids=pg.eval_on_selector_all("#llist .row","e=>e.map(x=>x.dataset.id)")
+    keys=pg.evaluate("ids=>ids.map(id=>__c.artistKey(__c.S().items[id]))",ids)
+    check(all(keys.index(k)==i or keys[i-1]==k for i,k in enumerate(keys)), "By artist: each artist's songs are contiguous")
+    g=pg.evaluate("""(()=>{const S=__c.S(),E=__c.EMB.map,v=(a)=>{const x=new Float32Array(4);x[a]=1;return x};
+      const L=[{id:'a1',t:'Alpha - 1',c:'x'},{id:'b1',t:'Beta - 1',c:'x'},{id:'a2',t:'Alpha - 2',c:'x'},{id:'g1',t:'Gamma - 1',c:'x'},{id:'d1',t:'Delta - 1',c:'x'}];
+      E.set('a1',v(0));E.set('b1',v(0));E.set('g1',v(1));E.set('d1',v(2));
+      const r=__c.groupList(L,'sim');for(const k of ['a1','b1','g1','d1'])E.delete(k);return r.map(x=>[x.label,x.items.map(i=>i.id)])})()""")
+    check(g[0][1]==["a1","a2","b1"] and g[-1][0]=="No close match" and set(g[-1][1])=={"g1","d1"}, "Similar: similar embeddings + same artist cluster, loners last "+str(g))
+    pg.click("#lord [data-ord=sim]"); pg.wait_for_timeout(200)
+    check(pg.locator("#llist [data-a=embnow]").count()==1, "Similar without embeddings offers to compute them")
+    pg.click("#nav [data-v=keeps]"); pg.wait_for_timeout(200); pg.click("[data-kf=keep]"); pg.wait_for_timeout(200)
+    check(pg.locator("#kord .on").inner_text()=="Similar", "order choice is shared with Keeps")
+    pg.click("#kord [data-ord=date]"); pg.wait_for_timeout(200)
+    check(pg.locator("#klist .gh").count()==0, "Newest: no group headers")
+    pg.click("#nav [data-v=log]"); pg.wait_for_timeout(200); pg.click("#dord [data-ord=artist]"); pg.wait_for_timeout(200)
+    check(pg.locator("#dlog .gh").count()>=1 and pg.locator("#dlog [data-a=restore]").count()>=0, "Drops can be grouped by artist")
+    pg.click("#dord [data-ord=date]"); pg.wait_for_timeout(100)
     check(not errs, "no page errors: "+"; ".join(errs[:3]))
     b.close()
 srv.terminate(); print("\nRESULT:","ALL PASSED" if not fails else f"{len(fails)} FAILED")
