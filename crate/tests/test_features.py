@@ -182,13 +182,16 @@ with sync_playwright() as p:
           ("Daft Punk - One More Time","Label X","Around the World - Daft Punk","Daft Punk"),
           ("Daft Punk -One More Time","Label X","Daft Punk- Around the World","Label Y"),
           ("Song (Official Video)","Daft Punk","Daft Punk (feat. Pharrell) - Get Lucky","Label Y"),
-          ("Song","DaftPunkVEVO","Daft Punk - Get Lucky","Label Y")]
+          ("Song","DaftPunkVEVO","Daft Punk - Get Lucky","Label Y"),
+          ('SAILOR MOON RAP | "MOONLIGHT DIVA" 🌙 | OPFuture x 4tune (Anime Club Song)',"OPFuture","„Tagebücher der Apothekerin“ | ANIME SONG | by OPFuture ft. Niname","OPFuture"),
+          ("OPFuture - Song","Label X","Song | by OPFuture ft. Niname","Label Y")]
     for t1,c1,t2,c2 in same:
         k=pg.evaluate("a=>a.map(([t,c])=>__c.artistKey({t,c}))",[[t1,c1],[t2,c2]])
         check(k[0]==k[1] and k[0], f"same artist: '{t1}' [{c1}] = '{t2}' [{c2}] → {k}")
     diff=[("Daft Punk - One More Time","Label X","Air - Alone in Kyoto","Label X"),
           ("Jay-Z - 99 Problems","Label X","Jay - Song","Label X"),
-          ("Song A","Chan A","Song B","Chan B")]
+          ("Song A","Chan A","Song B","Chan B"),
+          ("Daft Punk - One More Time","Daft Punk","Air - Song (feat. Daft Punk)","Daft Punk")]
     for t1,c1,t2,c2 in diff:
         k=pg.evaluate("a=>a.map(([t,c])=>__c.artistKey({t,c}))",[[t1,c1],[t2,c2]])
         check(k[0]!=k[1], f"different artists: '{t1}' [{c1}] ≠ '{t2}' [{c2}] → {k}")
