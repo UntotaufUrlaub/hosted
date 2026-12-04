@@ -253,6 +253,8 @@ with sync_playwright() as p:
      S.items.vid00000002.t='SAUERCROWD GILDENSONG - Jan Hegenberg';S.items.vid00000002.c='Jan Hegenberg';__c.save()})()""")
     auto1=pg.evaluate("__c.artistName(__c.S().items.vid00000001)"); check(auto1!="Jan Hegenberg", "messy title: automatic artist is wrong ("+auto1+")")
     pg.click("#nav [data-v=lib]"); pg.wait_for_timeout(200); pg.click("[data-lf=all]"); pg.wait_for_timeout(200)
+    hs=pg.evaluate("[...document.querySelectorAll('#llist [data-art]')].map(e=>e.getBoundingClientRect().height)")
+    check(hs and max(hs)<40, "channel line stays a normal text line (v2.16 regression: it picked up the cover's black 16:9 box) "+str(hs[:3]))
     pg.click("#llist [data-id=vid00000001] [data-art]"); pg.wait_for_timeout(100)
     inp=pg.locator("#llist .artin"); check(inp.count()==1 and inp.input_value()==auto1, "tapping the channel line opens a field with the current artist")
     check("Jan Hegenberg" in pg.inner_html("#artList"), "the field suggests existing artists")
