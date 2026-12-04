@@ -102,6 +102,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - Kinds: `channel` (paste link → Subscribe), `playlist`, `artist` (official releases via the artist's "<Name> - Topic" channel; falls back to `search` if there's none or its uploads list isn't readable), `search` (filtered).
 - On subscribing, only **future** uploads are added, unless "also add what's already there" is ticked (backfill).
 - **No server**, so checks run **when the app is opened or becomes visible** and a subscription is ≥ 7 days old (`lastCheck`). Each check covers `since − 2 days` (overlap; dedupe handles repeats). A failed check retries after 1 hour (`retryAt`).
+- **Only the first N songs** (playlists only, v2.20): an optional number field under each playlist subscription (`sub.top`, empty = off, the default). With it set, every check reads just positions 1–N and adds any song not already in Crate (dedupe covers keeps, drops and undecided), instead of "added since the last check". Meant for chart playlists such as a Top 100: songs climbing into the top N are caught too. A backfill when subscribing still reads the whole playlist (the field appears only after subscribing).
 - Search filter: Music category (10), 1–15 min, the artist name (normalized) in the title or channel, none of the blocklist words (setting `block`, editable; a blocked word that's part of the artist's own name is ignored), max 10 per check, order by `pick` (date / viewCount / relevance + shuffle). Costs 100 units per check; the others about 1.
 - New songs go into the backlog like any other, flagged `item.sub` and `src: 'sub'`.
 
@@ -139,7 +140,7 @@ S = {
   queue: [id…], pos: 0, roundNo: 1, mo /*optional: roundNo of a pass reordered by hand*/,
   log:  [{id, t, c, at, plays, soft, sdrop?, from, auto?, restored?}],   // newest first
   subs: [{id, kind:'channel'|'playlist'|'artist'|'search', q, cid?, name, created, since,
-          lastCheck, added, last, err?, retryAt?, paused?}]
+          lastCheck, added, last, err?, retryAt?, paused?, top?}]
 }
 Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft, sdrop?,
          status: 'active'|'hard'|'keep'|'ignore'|'dropped'|'bad'|'split',
@@ -177,6 +178,7 @@ python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual 
 python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-drag by touch (phone emulation) and mouse, swipe still scrolls, tap still plays
 python3 crate/tests/test_keepmix.py    # mix in keeps: off by default, each slider step's ratio, not counted, greyed decisions, golden frame, drop, Previous, 360 px settings
 python3 crate/tests/test_endtime.py    # song end time: chip in the second half, End song here, Undo, Ends at / clear, split parts, 360 px layout
+python3 crate/tests/test_subtop.py     # playlist 'only the first N': off by default, top N minus existing, climbers, clear/0, reload, 360 px
 python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
 ```
 Both serve the repository on localhost, block all external traffic, and replace YouTube with a fake player (`window.__yt`, with `__speed` for fast-forward and `__yt.end()`) and a mocked Data API.
