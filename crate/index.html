@@ -146,7 +146,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.11 · 2026-12-03</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.12 · 2026-12-04</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -263,7 +263,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.11 · 2026-12-03</div>
+    <div class="note">Crate v2.12 · 2026-12-04</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -328,17 +328,21 @@ function artistName(it){const parts=(it.chap||it.t||'').split(/\s+[-–—|]\s+/
  return raw.split(/\s+(?:feat\.?|ft\.?|x|&|and)\s+|,\s*/i)[0].trim()||it.c||'?'}
 const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
 function wpick(arr,wf){let tot=0;const w=arr.map(x=>{const v=wf(x);tot+=v;return v});let r=Math.random()*tot,k=0;while(k<arr.length-1&&(r-=w[k])>0)k++;return k}
-/* fill a round: each pick is themed with probability max(artist, description); the distance mixes both by their ratio */
+/* fill a round: each pick is themed with probability max(artist, description); a themed pick is an artist pick or a description pick, split by the sliders' ratio.
+   artist pick: choose an artist already in the round with weight log2(1 + their songs in the round), among artists that still have songs in the pool, then one of their songs by base weight */
+function artistPick(pool,mem,pw){const n={};mem.forEach(m=>{const x=artistKey(m);n[x]=(n[x]||0)+1});
+ const by={};pool.forEach((it,i)=>{const x=artistKey(it);if(n[x])(by[x]=by[x]||[]).push(i)});const ks=Object.keys(by);if(!ks.length)return -1;
+ const ix=by[ks[wpick(ks,x=>Math.log2(1+n[x]))]];return ix[wpick(ix,i=>pw(pool[i]))]}
 function fill(q,n,excl){const st=S.settings,a=(+st.gArt||0)/100,b=(+st.gDesc||0)/100,c=Math.max(a,b);
  const pool=all().filter(i=>i.status==='active'&&!q.includes(i.id)&&!(excl&&excl.has(i.id))),pw=i=>1/(1+eff(i));
- while(n-->0&&pool.length){let k;
-  if(q.length&&c>0&&Math.random()<c){const mem=q.map(id=>S.items[id]).filter(Boolean),ak={};mem.forEach(m=>{const x=artistKey(m);ak[x]=(ak[x]||0)+1});
+ while(n-->0&&pool.length){let k=-1;
+  if(q.length&&c>0&&Math.random()<c){const mem=q.map(id=>S.items[id]).filter(Boolean);
    let cen=null;if(b>0){const vs=mem.map(m=>EMB.map.get(m.id)).filter(Boolean);if(vs.length){cen=new Float32Array(vs[0].length);for(const v of vs)for(let i=0;i<v.length;i++)cen[i]+=v[i];const nr=Math.sqrt(dot(cen,cen))||1;for(let i=0;i<cen.length;i++)cen[i]/=nr}}
-   const wA=a,wD=cen?b:0,ws=(wA+wD)||1;
-   const sc=pool.map((it,i)=>{const dA=1-(ak[artistKey(it)]||0)/mem.length,v=cen&&EMB.map.get(it.id),dD=v?1-Math.max(0,dot(v,cen)):1;return{i,d:(wA*dA+wD*dD)/ws+Math.random()*1e-3}}).sort((x,y)=>x.d-y.d);
-   const top=sc.filter(s=>s.d<=sc[0].d+.08);
-   k=top[wpick(top,s=>pw(pool[s.i]))].i}
-  else k=wpick(pool,pw);
+   const wD=cen?b:0;
+   if(Math.random()*((a+wD)||1)<a)k=artistPick(pool,mem,pw);
+   else if(cen){const sc=pool.map((it,i)=>{const v=EMB.map.get(it.id);return{i,d:(v?1-Math.max(0,dot(v,cen)):1)+Math.random()*1e-3}}).sort((x,y)=>x.d-y.d);
+    const top=sc.filter(s=>s.d<=sc[0].d+.08);k=top[wpick(top,s=>pw(pool[s.i]))].i}}
+  if(k<0)k=wpick(pool,pw);
   q.push(pool[k].id);pool.splice(k,1)}
  return q}
 function newRound(first){const st=S.settings,size=Math.max(1,+st.round||10);let q=S.queue.filter(ok);
@@ -759,7 +763,7 @@ function renderDisc(){$('#dsrc').innerHTML=Object.keys(SRC).map(k=>'<button data
  const n=disc.filter(d=>d.pick&&!S.items[d.id]).length;$('#dall').disabled=!n;$('#dall').textContent=n?'Add '+n+' picked':'Add picked';
  $('#dgrid').innerHTML=disc.map(d=>{const inLib=!!S.items[d.id];return'<div class="tile'+(d.pick||inLib?' add':'')+'" data-id="'+esc(d.id)+'"><img loading="lazy" src="'+th(d.id)+'" alt=""><div class="tt"><b>'+esc(d.t)+'</b><span>'+esc(d.c)+'</span></div><div class="tb"><button data-a="pv" aria-label="Preview">'+ICON.play+'</button><button class="p" data-a="pick" aria-label="Pick"'+(inLib?' disabled':'')+'>'+(d.pick||inLib?ICON.check:ICON.plus)+'</button></div></div>'}).join('')}
 function mixLabels(){const a=+S.settings.gArt||0,b=+S.settings.gDesc||0,c=Math.max(a,b);$('#v-gArt').textContent=a+'%';$('#v-gDesc').textContent=b+'%';
- $('#mixNote').textContent=c?'Each new pick: '+(100-c)+'% random, '+c+'% themed. Theme distance = '+Math.round(a/(a+b)*100)+'% artist / '+Math.round(b/(a+b)*100)+'% description.':'Rounds are fully random (weighted toward songs you’ve heard less).'}
+ $('#mixNote').textContent=c?'Each new pick: '+(100-c)+'% random, '+c+'% themed: '+Math.round(a/(a+b)*100)+'% by artist, '+Math.round(b/(a+b)*100)+'% by description.':'Rounds are fully random (weighted toward songs you’ve heard less).'}
 function renderSet(){mixLabels();if(!EMB.busy)loadEmbs().then(()=>{if(!EMB.busy)$('#embSt').textContent=embSummary()});document.querySelectorAll('[data-k]').forEach(el=>{const v=S.settings[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
  const q=S.settings.quota;$('#quota').textContent='API units used today: '+(q&&q.day===new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})?q.used:0)+' of 10,000 (Discover “similar” costs ~100–200 per run).'}
 function render(){renderPlay();if(view==='duel')renderDuel();if(view==='lib')renderLib();if(view==='keeps')renderKeeps();if(view==='log')renderLog();if(view==='disc')renderDisc();if(view==='set')renderSet()}
@@ -844,7 +848,7 @@ if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 /* test hook, only with ?test in the address */
-if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,th,yurl,artistKey,save};
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,th,yurl,artistKey,save,fill};
 }
 </script>
 </body>

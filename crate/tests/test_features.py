@@ -214,6 +214,19 @@ with sync_playwright() as p:
     la=pg.evaluate("__c.lastAnn()")
     check(la.startswith("x ") and "1 soft drop" in la, "before the last play the announcement includes the status: "+la)
     pg.evaluate("(()=>{const S=__c.S();S.settings.announce=false;__c.save()})()"); pg.wait_for_timeout(1500)
+    # ---- themed artist picks: artist first, weight log2(1 + songs in round)
+    themed=pg.evaluate("""(()=>{const S=__c.S(),keep={items:S.items,set:S.settings};
+     const mk=(i,a)=>({id:'th'+i,t:a+' - Song '+i,c:'C'+a,plays:0,soft:0,status:'active'});const it={};
+     ['A','A','B','C','A','A','B','C','C'].forEach((a,i)=>it['th'+i]=mk(i,a));
+     S.items=it;S.settings=Object.assign({},keep.set,{gArt:100,gDesc:0});const art=id=>it[id].t[0],cnt={A:0,B:0,C:0};
+     for(let r=0;r<3000;r++)cnt[art(__c.fill(['th0','th1','th2'],1)[3])]++;
+     it.th4.status=it.th5.status=it.th6.status='dropped';const fb={A:0,B:0,C:0};
+     for(let r=0;r<300;r++)fb[art(__c.fill(['th0','th1','th2'],1)[3])]++;
+     S.items=keep.items;S.settings=keep.set;return{cnt,fb}})()""")
+    c=themed["cnt"]; share=c["A"]/(c["A"]+c["B"])
+    check(c["C"]==0, "themed artist pick only picks artists already in the round")
+    check(abs(share-0.613)<0.04, f"artist with 2 round songs is picked log2(3):log2(2) as often as one with 1 ({share:.3f}, expected 0.613)")
+    check(themed["fb"]["C"]==300, "no round artist has songs left: falls back to a plain draw")
     check(not errs, "no page errors: "+"; ".join(errs[:3]))
     b.close()
 srv.terminate(); print("\nRESULT:","ALL PASSED" if not fails else f"{len(fails)} FAILED")

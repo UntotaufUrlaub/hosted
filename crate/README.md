@@ -55,11 +55,9 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 ### Sampling (`fill()`)
 - Base weight `1 / (1 + eff)`: less-heard songs are likelier. Songs from subscriptions get **no boost** (user decision: new isn't more important).
 - Two sliders, `gArt` (group by artist) and `gDesc` (group by description), 0–100. Each pick is "themed" with probability `max(gArt, gDesc)`; otherwise random.
-- Themed pick: distance to the songs already in the round = weighted mix of
-  - artist distance: `1 − share of round songs with the same artistKey`
-  - description distance: `1 − cosine(embedding, round centroid)`
-  
-  weights `gArt : gDesc` (100/100 → 50/50). Candidates within `best + 0.08` are drawn by base weight.
+- A themed pick is an **artist pick** or a **description pick**, chosen by the ratio `gArt : gDesc` (100/100 → 50/50). Without embeddings for the round, every themed pick is an artist pick.
+  - Artist pick (v2.12, user decision: proportional to the artist's share of the round, damped by a log so one dominating artist doesn't take over): every artist (`artistKey`) that has songs in the round **and** at least one active song left in the pool gets weight `log2(1 + n)`, n = their songs in the round (1 → 1, 2 → 1.58, 3 → 2, 7 → 3). One artist is drawn, then one of their pool songs by base weight. Choosing the artist first keeps artists with big libraries from winning just by having more candidates. If no artist qualifies, a plain draw by base weight. Replaced the old "artist distance within best + 0.08" band.
+  - Description pick: distance `1 − cosine(embedding, round centroid)`; candidates within `best + 0.08` are drawn by base weight.
 - `artistKey`: the part before " - " in the title (or in the chapter name for split parts), otherwise the channel name with "- Topic", "VEVO" and "official" removed. Only the first artist is used (feat., ft., x, &, and, comma).
 
 ### Description embeddings
@@ -138,7 +136,7 @@ Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft,
 Split part ids are `VIDEOID@start`; `vidOf(id)`, `th(id)` and `yurl(id)` handle them (the link gets `&t=…s`).
 
 ## 5. Code map (`index.html`, one `<script>` block wrapped in `{ }`)
-In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, boot.
+In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, `artistPick`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, boot.
 
 - The YouTube IFrame API is loaded only on the first "Start listening" (privacy: nothing goes to Google before that). No Google Fonts (system fonts).
 - `?test` in the URL exposes `window.__c` (state accessors and a few functions) for the tests.
