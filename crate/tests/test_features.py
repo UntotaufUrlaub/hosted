@@ -174,6 +174,24 @@ with sync_playwright() as p:
     ids=pg.eval_on_selector_all("#llist .row","e=>e.map(x=>x.dataset.id)")
     keys=pg.evaluate("ids=>ids.map(id=>__c.artistKey(__c.S().items[id]))",ids)
     check(all(keys.index(k)==i or keys[i-1]==k for i,k in enumerate(keys)), "By artist: each artist's songs are contiguous")
+    # ---- artist matching (v2.13)
+    same=[("Daft Punk - One More Time","Label X","Song - Remastered 2011","Daft Punk - Topic"),
+          ("Daft Punk - One More Time","Label X","One More Time - Live at Wembley","Daft Punk"),
+          ("Beyoncé - Halo","Label X","Beyonce feat. Jay-Z - Crazy in Love","Other"),
+          ("The Weeknd - Blinding Lights","Label X","Weeknd x Daft Punk - Starboy","Other"),
+          ("Daft Punk - One More Time","Label X","Around the World - Daft Punk","Daft Punk"),
+          ("Daft Punk -One More Time","Label X","Daft Punk- Around the World","Label Y"),
+          ("Song (Official Video)","Daft Punk","Daft Punk (feat. Pharrell) - Get Lucky","Label Y"),
+          ("Song","DaftPunkVEVO","Daft Punk - Get Lucky","Label Y")]
+    for t1,c1,t2,c2 in same:
+        k=pg.evaluate("a=>a.map(([t,c])=>__c.artistKey({t,c}))",[[t1,c1],[t2,c2]])
+        check(k[0]==k[1] and k[0], f"same artist: '{t1}' [{c1}] = '{t2}' [{c2}] → {k}")
+    diff=[("Daft Punk - One More Time","Label X","Air - Alone in Kyoto","Label X"),
+          ("Jay-Z - 99 Problems","Label X","Jay - Song","Label X"),
+          ("Song A","Chan A","Song B","Chan B")]
+    for t1,c1,t2,c2 in diff:
+        k=pg.evaluate("a=>a.map(([t,c])=>__c.artistKey({t,c}))",[[t1,c1],[t2,c2]])
+        check(k[0]!=k[1], f"different artists: '{t1}' [{c1}] ≠ '{t2}' [{c2}] → {k}")
     g=pg.evaluate("""(()=>{const S=__c.S(),E=__c.EMB.map,v=(a)=>{const x=new Float32Array(4);x[a]=1;return x};
       const L=[{id:'a1',t:'Alpha - 1',c:'x'},{id:'b1',t:'Beta - 1',c:'x'},{id:'a2',t:'Alpha - 2',c:'x'},{id:'g1',t:'Gamma - 1',c:'x'},{id:'d1',t:'Delta - 1',c:'x'}];
       E.set('a1',v(0));E.set('b1',v(0));E.set('g1',v(1));E.set('d1',v(2));
