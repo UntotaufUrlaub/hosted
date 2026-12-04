@@ -59,6 +59,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
   - Artist pick (v2.12, user decision: proportional to the artist's share of the round, damped by a log so one dominating artist doesn't take over): every artist (`artistKey`) that has songs in the round **and** at least one active song left in the pool gets weight `log2(1 + n)`, n = their songs in the round (1 → 1, 2 → 1.58, 3 → 2, 7 → 3). One artist is drawn, then one of their pool songs by base weight. Choosing the artist first keeps artists with big libraries from winning just by having more candidates. If no artist qualifies, a plain draw by base weight. Replaced the old "artist distance within best + 0.08" band.
   - Description pick: distance `1 − cosine(embedding, round centroid)`; candidates within `best + 0.08` are drawn by base weight.
 - `artistKey` (v2.13/v2.14): the part before the dash in the title (" - ", also "Artist -Song" / "Artist- Song"; chapter name for split parts), otherwise the channel name with "- Topic", "VEVO" and "official" removed. The channel wins instead when it's a "- Topic" channel (their titles are "Song - Remastered 2011"), when the part after the dash is a version tag ("Live at …", "Remastered", "Radio Edit", "From …"), or when the channel is the first artist of a later title part ("Song - Artist", "SONG | Artist x Other", "Song | by Artist ft. X"; v2.14). Otherwise a part starting with "by " names the artist. " | " splits like " - ". Only the first artist is used (feat., ft., featuring, x, &, and, vs, with, +, comma, "(feat. …)"). The key ignores case, accents, punctuation, spaces and a leading "The", so "Beyoncé"/"Beyonce", "The Weeknd"/"Weeknd" and "DaftPunkVEVO"/"Daft Punk" match. `artistName` shows the original spelling.
+- Set artist by hand (v2.15): tap the grey channel line of a song row in Library or Keeps. A field opens with the current artist and suggests every artist Crate already knows; Enter or tapping away saves, Escape cancels. Stored as `Item.a`; it beats all the rules above, so grouping, themed artist picks and duel pairing follow it (drop-log entries look it up on their song). Typing the automatic artist or clearing the field removes the override. The row then shows "<artist> · <channel>". No group merge (rejected for now as more UI than it's worth; per-song fixes cover the messy cases).
 
 ### Description embeddings
 - transformers.js `@huggingface/transformers@3.8.1`, model `Xenova/all-MiniLM-L6-v2` (q8, about 30 MB, cached by the browser), running in a **module Web Worker created on demand and terminated when done**. No idling.
@@ -131,7 +132,7 @@ Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft,
          status: 'active'|'hard'|'keep'|'ignore'|'dropped'|'bad'|'split',
          src: 'link'|'sub'|'discover'|'split', last?, keptAt?, retiredAt?, err?, resume?, sub?,
          x? /*text to embed*/, s?, e?, chap?, part?, parts? /*split parts*/,
-         pn? /*roundNo of the pass it was added with Play now*/ }
+         pn? /*roundNo of the pass it was added with Play now*/, a? /*artist set by hand*/ }
 ```
 Split part ids are `VIDEOID@start`; `vidOf(id)`, `th(id)` and `yurl(id)` handle them (the link gets `&t=…s`).
 

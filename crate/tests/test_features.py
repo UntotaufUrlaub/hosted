@@ -248,6 +248,38 @@ with sync_playwright() as p:
     check(c["C"]==0, "themed artist pick only picks artists already in the round")
     check(abs(share-0.613)<0.04, f"artist with 2 round songs is picked log2(3):log2(2) as often as one with 1 ({share:.3f}, expected 0.613)")
     check(themed["fb"]["C"]==300, "no round artist has songs left: falls back to a plain draw")
+    # ---- set the artist by hand (v2.15): tap the channel line, type, Enter; empty = automatic
+    pg.evaluate("""(()=>{const S=__c.S();S.items.vid00000001.t='der-Todesritter-Jan-Hegenberg';S.items.vid00000001.c='Alexander Aizawa';
+     S.items.vid00000002.t='SAUERCROWD GILDENSONG - Jan Hegenberg';S.items.vid00000002.c='Jan Hegenberg';__c.save()})()""")
+    auto1=pg.evaluate("__c.artistName(__c.S().items.vid00000001)"); check(auto1!="Jan Hegenberg", "messy title: automatic artist is wrong ("+auto1+")")
+    pg.click("#nav [data-v=lib]"); pg.wait_for_timeout(200); pg.click("[data-lf=all]"); pg.wait_for_timeout(200)
+    pg.click("#llist [data-id=vid00000001] [data-art]"); pg.wait_for_timeout(100)
+    inp=pg.locator("#llist .artin"); check(inp.count()==1 and inp.input_value()==auto1, "tapping the channel line opens a field with the current artist")
+    check("Jan Hegenberg" in pg.inner_html("#artList"), "the field suggests existing artists")
+    inp.fill("jan hegenberg"); inp.press("Enter"); pg.wait_for_timeout(200)
+    it1=S()["items"]["vid00000001"]
+    check(it1.get("a")=="jan hegenberg", "override is stored on the song")
+    check(pg.evaluate("__c.artistKey(__c.S().items.vid00000001)===__c.artistKey(__c.S().items.vid00000002)"), "override joins the other artist's group key")
+    g=pg.evaluate("__c.groupList([__c.S().items.vid00000001,__c.S().items.vid00000002],'artist').map(g=>g.items.length)")
+    check(g==[2], "By artist groups both songs together "+str(g))
+    check("jan hegenberg" in pg.inner_text("#llist [data-id=vid00000001] [data-art]"), "row shows the hand-set artist")
+    pg.evaluate("(()=>{const S=__c.S();S.log.unshift({id:'vid00000001',t:'x',c:'y',at:1,plays:1,soft:0});})()")
+    check(pg.evaluate("__c.artistKey(__c.S().log[0])===__c.artistKey(__c.S().items.vid00000002)"), "drop log entries follow the song's override")
+    pg.evaluate("(()=>{__c.S().log.shift();__c.save()})()")
+    pg.evaluate("__c.setArtist('vid00000002','Jan Hegenberg')")
+    check("a" not in S()["items"]["vid00000002"], "typing the automatic artist stores no override")
+    pg.click("#llist [data-id=vid00000001] [data-art]"); pg.wait_for_timeout(100)
+    pg.locator("#llist .artin").fill(""); pg.locator("#llist .artin").press("Enter"); pg.wait_for_timeout(200)
+    check("a" not in S()["items"]["vid00000001"], "clearing the field goes back to automatic")
+    pg.click("#llist [data-id=vid00000001] [data-art]"); pg.wait_for_timeout(100)
+    pg.locator("#llist .artin").fill("Someone"); pg.locator("#llist .artin").press("Escape"); pg.wait_for_timeout(200)
+    check("a" not in S()["items"]["vid00000001"] and pg.locator("#llist .artin").count()==0, "Escape cancels")
+    # themed artist pick and duel pairing use artistKey, so they follow the override
+    tp=pg.evaluate("""(()=>{const S=__c.S(),keep={items:S.items,set:S.settings};
+     const it={r0:{id:'r0',t:'A - x',c:'CA',plays:0,soft:0,status:'active'},p0:{id:'p0',t:'messy-title',c:'Other',plays:0,soft:0,status:'active',a:'A'},p1:{id:'p1',t:'B - y',c:'CB',plays:0,soft:0,status:'active'}};
+     S.items=it;S.settings=Object.assign({},keep.set,{gArt:100,gDesc:0});let n=0;for(let r=0;r<200;r++)if(__c.fill(['r0'],1)[1]==='p0')n++;
+     S.items=keep.items;S.settings=keep.set;return n})()""")
+    check(tp==200, f"themed artist pick follows the override ({tp}/200)")
     check(not errs, "no page errors: "+"; ".join(errs[:3]))
     b.close()
 srv.terminate(); print("\nRESULT:","ALL PASSED" if not fails else f"{len(fails)} FAILED")
