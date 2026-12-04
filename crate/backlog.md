@@ -8,6 +8,7 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Suggest it when an artist reaches 10 drops before getting any keep or soft keep. A soft drop counts as half a drop.
   - Also suggest it when an artist has at least one keep or soft keep but a keep to drop ratio worse than 1 to 10. Soft keeps and soft drops count as half on each side.
 - Mixed play for keep and the current rotating short list
+- Reorder current round list: manually reorder the songs in the current round
 
 ## Done
 
