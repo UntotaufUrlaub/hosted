@@ -9,6 +9,7 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Also suggest it when an artist has at least one keep or soft keep but a keep to drop ratio worse than 1 to 10. Soft keeps and soft drops count as half on each side.
 - Mixed play for keep and the current rotating short list
 - Reorder current round list: manually reorder the songs in the current round
+- Song end time: some videos have a video outro after the song. Set an end time on a song, by hand on the play card, so the outro isn't played
 
 ## Done
 
