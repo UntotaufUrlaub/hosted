@@ -47,6 +47,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - **Size** `round` (default 10), always kept full while the backlog has songs: any song that leaves (drop, hard keep, play limit, unplayable, Later, soft keep/drop with `softBack`) is replaced in its slot by `replaceSlot()`. If the song leaving is the one playing and it should finish (hard keep, play limit, soft keep with `softBack`), it's replaced when it ends.
 - **New pass:** after the last song, `newRound()` swaps out `rotate` songs (default 1; songs without soft keeps first, then most soft drops, then most played), refills, and increments `roundNo` (a lifetime counter; reset only by "Erase everything").
 - **Split parts stay in mix order:** when several parts of the same mix are in the round, `orderParts()` sorts them by start time among the slots they occupy (whole round on a new pass / New round, only upcoming slots after a replacement). Play now still plays the chosen part right away.
+- **Reorder by hand** (v2.17): in the "This round" strip, hold a song for about 0.35 s until it lifts, then drag it sideways and let go. Moving the finger first scrolls the strip as usual and a short tap still plays the song. The strip scrolls by itself near its edges. The playing song keeps playing wherever it ends up (`S.pos` follows it); Next plays whatever comes after it now. Undoable. A hand-made order wins over the mix order of split parts until the next pass: `S.mo` stores the `roundNo` of the reordered pass, and `replaceSlot()` skips `orderParts()` while it matches. The next pass (or New round) sorts parts again. Built on pointer events plus a non-passive `touchmove` that blocks scrolling only while a song is lifted (`moveSlot()` does the move).
 - **New round** button: everything goes back to the backlog with its counts, and a fresh round is sampled while avoiding the previous songs. Undoable.
 - **Play now** (Library) on a song outside the round: it's inserted after the current song and played. To keep the set length, the song with the **lowest play count** goes back to the backlog; if several tie, the **last** of them in the round. Songs added with Play now during the current pass (`item.pn === roundNo`) are spared, so a second Play now doesn't push out the first; only if nothing else is left is one of them sent back.
 - **Later:** the current song goes back to the backlog with its counts kept, and its slot is refilled immediately. There's deliberately **no cooldown** (user decision).
@@ -123,7 +124,7 @@ S = {
               block:'cover, karaoke, …', announce:true, annText:'…', keepAlive:true, lockCtl:true,
               quota:{day, used} },             // quota day = Pacific time (YouTube's reset)
   items: { [id]: Item },
-  queue: [id…], pos: 0, roundNo: 1,
+  queue: [id…], pos: 0, roundNo: 1, mo /*optional: roundNo of a pass reordered by hand*/,
   log:  [{id, t, c, at, plays, soft, sdrop?, from, auto?, restored?}],   // newest first
   subs: [{id, kind:'channel'|'playlist'|'artist'|'search', q, cid?, name, created, since,
           lastCheck, added, last, err?, retryAt?, paused?}]
@@ -137,7 +138,7 @@ Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft,
 Split part ids are `VIDEOID@start`; `vidOf(id)`, `th(id)` and `yurl(id)` handle them (the link gets `&t=…s`).
 
 ## 5. Code map (`index.html`, one `<script>` block wrapped in `{ }`)
-In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, `artistPick`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, boot.
+In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, `artistPick`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`, `moveSlot`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, strip drag to reorder, boot.
 
 - The YouTube IFrame API is loaded only on the first "Start listening" (privacy: nothing goes to Google before that). No Google Fonts (system fonts).
 - `?test` in the URL exposes `window.__c` (state accessors and a few functions) for the tests.
@@ -160,6 +161,7 @@ In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`)
 ```bash
 pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
 python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status
+python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-drag by touch (phone emulation) and mouse, swipe still scrolls, tap still plays
 python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
 ```
 Both serve the repository on localhost, block all external traffic, and replace YouTube with a fake player (`window.__yt`, with `__speed` for fast-forward and `__yt.end()`) and a mocked Data API.
