@@ -328,7 +328,7 @@ function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');
 function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){
  if(!it.soft&&it.sdrop>0){S.log.unshift({id:it.id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:0,sdrop:it.sdrop,from:'active',auto:true});it.status='dropped'}
  else it.status=it.soft>0?'keep':'ignore';
- it.retiredAt=Date.now();if(!(cur()&&cur().id===it.id))replaceSlot(it.id);toast('“'+short(it.t)+'” '+(it.status==='dropped'?'auto-dropped (soft drops, no soft keep)':'moved to '+(it.status==='keep'?'Keep suggestions':'Ignore')),true)}}
+ it.retiredAt=Date.now();if(!(cur()&&cur().id===it.id))replaceSlot(it.id);toast('“'+short(it.t)+'” '+(it.status==='dropped'?'auto-dropped (soft drops, no soft keep)':'moved to '+(it.status==='keep'?'Keep suggestions':'Undecided')),true)}}
 /* artist: "Artist - Song" titles win over the channel name (labels, compilations), except
    - Topic channels ("Artist - Topic"): the channel is the artist, their titles are "Song - Remastered 2011" and the like
    - the part after the dash is a version tag ("Song - Live at …", "Song - Radio Edit"): the channel is the artist
@@ -745,7 +745,7 @@ function renderPlay(){const it=preview||cur(),max=+S.settings.max||10;
  if(it)$('#thumb').src=th(it.id,'hqdefault');else $('#thumb').removeAttribute('src');
  $('#ttl').textContent=it?it.t:'Nothing queued';
  $('#chn').textContent=it?it.c:(all().length?'Everything has been sorted. Add more links or check Keeps.':'Add links in the Library tab');
- let b='';if(preview)b+='<span class="badge pv">Preview</span>';else if(it&&it.status!=='active')b+='<span class="badge">'+({hard:'Hard kept',keep:'Keep suggestion',ignore:'Ignore bucket',dropped:'Dropped',bad:'Unplayable'}[it.status]||'')+'</span>';
+ let b='';if(preview)b+='<span class="badge pv">Preview</span>';else if(it&&it.status!=='active')b+='<span class="badge">'+({hard:'Hard kept',keep:'Keep suggestion',ignore:'Undecided',dropped:'Dropped',bad:'Unplayable'}[it.status]||'')+'</span>';
  if(it&&!preview&&isLong(it))b+='<button class="badge rs" data-a="restart">Mix'+(resumeAt(it)?' · at '+fmtT(it.resume):'')+' · start over</button><button class="badge rs" data-a="split">Split into songs</button>';
  if(it&&!preview&&it.s!=null)b+='<span class="badge">Part '+it.part+' of '+it.parts+'</span>';
  if(it&&!preview){if(it.end)b+='<button class="badge rs" data-a="endclr" title="Remove the end time">Ends at '+fmtT(it.end-(it.s||0))+' ✕</button>';else b+='<button class="badge rs" id="endb" data-a="endhere" title="Stop this song here from now on (skips a video outro)"'+(endShow&&loadedId===it.id?'':' hidden')+'>End song here</button>'}
@@ -784,7 +784,7 @@ function grouped(list,lim,rowFn,tag){const gs=groupList(list,ord);let out='',k=0
  return out}
 const row=(it,acts)=>'<li class="row" data-id="'+esc(it.id)+'"><img loading="lazy" src="'+th(it.id,'default')+'" alt=""><div class="rt"><b>'+esc(it.t)+'</b><span class="ra-art" data-art title="Tap to set the artist">'+(it.a?'<i>'+esc(it.a)+'</i> · ':'')+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+'</small></div><div class="ra">'+acts+'</div></li>';
 const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+ICON[{playnow:'play',drop:'drop',hard:'hard',soft:'soft',revive:'back',unsplit:'back'}[a]]+'</button>';
-const LF={active:'Backlog',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Ignore',bad:'Unplayable',split:'Split mixes',all:'All'};
+const LF={active:'Backlog',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Undecided',bad:'Unplayable',split:'Split mixes',all:'All'};
 const isNewSub=i=>i.sub&&i.status==='active'&&!i.plays;
 function renderLib(){renderSubs();const a=all();const cnt=k=>k==='all'?a.length:k==='new'?a.filter(isNewSub).length:k==='round'?S.queue.filter(ok).length:a.filter(i=>i.status===k).length;
  $('#lchips').innerHTML=Object.keys(LF).map(k=>'<button data-lf="'+k+'" class="'+(lf===k?'on':'')+'">'+LF[k]+' '+cnt(k)+'</button>').join('');
@@ -792,7 +792,7 @@ function renderLib(){renderSubs();const a=all();const cnt=k=>k==='all'?a.length:
  if(q)list=list.filter(i=>(i.t+' '+i.c).toLowerCase().includes(q));if(lf!=='round')list.sort((x,y)=>y.added-x.added);
  const acts=i=>i.status==='split'?B('unsplit','','Undo split'):i.status==='active'?B('playnow','','Play now')+B('hard','h','Hard keep')+B('drop','d','Drop'):i.status==='hard'?B('revive','','Back to rotation'):i.status==='dropped'?B('revive','','Restore'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
  ordChips('#lord',lf==='round');$('#llist').innerHTML=(lf==='round'?list.slice(0,lmax).map(i=>row(i,acts(i))).join(''):simNote(list)+grouped(list,lmax,i=>row(i,acts(i)),'li'))+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
-const KF={hard:'Hard keeps',keep:'Keep suggestions',ignore:'Ignore'};
+const KF={hard:'Hard keeps',keep:'Keep suggestions',ignore:'Undecided'};
 function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(k=>'<button data-kf="'+k+'" class="'+(kf===k?'on':'')+'">'+KF[k]+' '+a.filter(i=>i.status===k).length+'</button>').join('');
  const list=exportKeeps(kf);
  let ex='';if(list.length){ex='<button data-a="copy">Copy links</button><button data-a="csv">CSV</button><button data-a="json">JSON</button>';

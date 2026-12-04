@@ -11,7 +11,7 @@ Crate is a single-page web app for discovering music on YouTube on an Android ph
 
 ## 1. The idea in one paragraph
 
-Discovery needs both **variety** and **repetition**. Crate samples a round of N songs (default 10) from the backlog and loops it, swapping in a few new songs per pass. Every play is counted. After a song has used up its plays (default 10), it leaves rotation on its own: into **Keep suggestions** if you ever soft-kept it, otherwise into **Ignore**, or **dropped** if you only ever soft-dropped it. You can decide earlier with a swipe. Hard keeps leave rotation and go into an exportable list. Downloading isn't possible (YouTube's terms forbid it, and a web page can't do it anyway).
+Discovery needs both **variety** and **repetition**. Crate samples a round of N songs (default 10) from the backlog and loops it, swapping in a few new songs per pass. Every play is counted. After a song has used up its plays (default 10), it leaves rotation on its own: into **Keep suggestions** if you ever soft-kept it, otherwise into **Undecided** (stored as `ignore`), or **dropped** if you only ever soft-dropped it. You can decide earlier with a swipe. Hard keeps leave rotation and go into an exportable list. Downloading isn't possible (YouTube's terms forbid it, and a web page can't do it anyway).
 
 ## 2. Setup for a user
 
@@ -40,7 +40,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - `eff = plays + bonus × (soft + sdrop)`. When `eff ≥ max` (default 10) the song retires:
   `soft > 0` → `keep` (Keep suggestions); else `sdrop > 0` → `dropped` (logged with `auto: true`); else `ignore`.
 - Before a song's **last** play (`eff + 1 ≥ max`), Crate plays a chime and speaks `annText` via the browser's `speechSynthesis` (the phone's TTS). German voice if the text looks German. Optional.
-  - If the song has soft keeps or soft drops, a status sentence follows the text (`annStatus()`), in German if the text looks German: e.g. "It has 2 soft keeps and 1 soft drop. Afterwards it goes to keep suggestions." or "It has 1 soft drop. Afterwards it gets dropped." Songs with neither get no extra sentence (they go to Ignore).
+  - If the song has soft keeps or soft drops, a status sentence follows the text (`annStatus()`), in German if the text looks German: e.g. "It has 2 soft keeps and 1 soft drop. Afterwards it goes to keep suggestions." or "It has 1 soft drop. Afterwards it gets dropped." Songs with neither get no extra sentence (they go to Undecided).
 - Preview plays (Discover) and duel plays are **never** counted.
 
 ### Rounds (`S.queue`, `S.pos`, `S.roundNo`)
@@ -90,7 +90,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - Bulk imports skip non-embeddable videos, livestreams and videos shorter than `minDur` (60 s). Channel imports take `chLimit` (200) videos, chosen by `pick`:
   - `newest`: the top of the uploads playlist
   - `views` / `random`: scan up to 1,000 uploads, read view counts (videos.list, 1 unit/50), filter **before** sorting
-- Filters: Backlog, New from subscriptions (sub songs never played), This round, Keep suggestions, Ignore, Unplayable, Split mixes, All.
+- Filters: Backlog, New from subscriptions (sub songs never played), This round, Keep suggestions, Undecided, Unplayable, Split mixes, All.
 
 ### Subscriptions (Library → Subscriptions)
 - Kinds: `channel` (paste link → Subscribe), `playlist`, `artist` (official releases via the artist's "<Name> - Topic" channel; falls back to `search` if there's none or its uploads list isn't readable), `search` (filtered).
@@ -106,12 +106,12 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - YouTube's own "related videos" isn't available: `relatedToVideoId` was removed from the Data API in 2023, and scraping libraries (YouTube.js, ytmusicapi) need a server.
 
 ### Keeps, Drops, export
-- Keeps tab: Hard keeps / Keep suggestions / Ignore. Export: copy links, CSV, JSON, and "Open on YouTube" via `watch_videos?video_ids=` (50 per link; it can be saved as a YouTube playlist).
+- Keeps tab: Hard keeps / Keep suggestions / Undecided. Export: copy links, CSV, JSON, and "Open on YouTube" via `watch_videos?video_ids=` (50 per link; it can be saved as a YouTube playlist).
 - Drops tab: every drop with its date and plays, including auto-drops. Restore sets the counts to 0.
 
 ### List order (Library, Keeps, Drops)
 - An **order row** under each list: **Newest** (default), **By artist**, **Similar**. One choice shared by all three tabs, remembered in `localStorage` `crate.ord` (not in backups). Library → "This round" always stays in play order.
-- Newest: Library by `added`; Hard keeps by `keptAt`; Keep suggestions / Ignore by `keptAt || retiredAt`; Drops by drop time (the log is newest first).
+- Newest: Library by `added`; Hard keeps by `keptAt`; Keep suggestions / Undecided by `keptAt || retiredAt`; Drops by drop time (the log is newest first).
 - By artist: groups by `artistKey`, header shows `artistName` (original spelling). Biggest groups first; inside a group, the Newest order.
 - Similar (`groupList`): one pass in Newest order. A song joins the group its artist is already in; otherwise the group whose summed embedding has cosine ≥ `SIM_T` (0.5) with it, else starts a new group. Inside a group, songs are ordered artist by artist. Groups are labelled with their top 3 artists; single-song groups go into a final "No close match". Songs without an embedding can only group by artist; if under 80 % of the list has one, a note offers "Compute embeddings now".
 - Exports (copy, CSV, JSON, Open on YouTube) keep the Newest order.
