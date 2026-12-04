@@ -13,7 +13,7 @@
    PICTURE: the now-playing card with its 10-notch play meter
    COLOUR and TYPE: aubergine ink ground, coral accent; drop red, soft sky, hard green; the phone's own system fonts (no external font requests)
    LAYOUT: one column, card on top, actions under the thumb, tabs at the bottom */
-:root{--sdrop:#ffa95e;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color-scheme:dark;--bg:#17131a;--panel:#221c27;--line:#33293a;--ink:#f4eef2;--mute:#a99db0;--acc:#ff7a59;--drop:#ff5d5d;--soft:#6cc4ff;--hard:#7be0a5;--r:16px}
+:root{--sdrop:#ffa95e;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color-scheme:dark;--bg:#17131a;--panel:#221c27;--line:#33293a;--ink:#f4eef2;--mute:#a99db0;--acc:#ff7a59;--drop:#ff5d5d;--soft:#6cc4ff;--hard:#7be0a5;--gold:#e8b647;--r:16px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -40,6 +40,8 @@ nav button.on{color:var(--ink)}nav button.on svg{stroke:var(--acc)}
 #card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;touch-action:none;user-select:none;transition:transform .25s ease;box-shadow:0 18px 40px -20px #000}
 #card.drag{transition:none}
 .art{position:relative;aspect-ratio:16/9;background:#000}
+#card.kept{border:2px solid var(--gold);box-shadow:0 0 18px -2px #e8b64788,0 18px 40px -20px #000}
+.acts button:disabled{opacity:.25}
 #yt,#yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .art.video #thumb,#thumb:not([src]){display:none}
@@ -64,6 +66,7 @@ nav button.on{color:var(--ink)}nav button.on svg{stroke:var(--acc)}
 .badge[hidden]{display:none}
 #badges .badge{margin-bottom:8px}
 .badge.pv{background:var(--soft);color:#0b1a24}
+.badge.km{background:var(--gold);color:#241a05}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
 .acts button{min-height:64px;flex-direction:column;gap:0;font-size:13px;line-height:1.25;padding:4px 2px;white-space:nowrap}
 .acts .arr{font-size:15px;line-height:1}
@@ -154,7 +157,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.18 · 2026-12-04</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.19 · 2026-12-04</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -260,6 +263,9 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note" id="embSt"></div>
     <div class="brow"><button id="embGo">Compute description embeddings now</button></div>
     <div class="note">The description model (about 30 MB, downloaded once from jsDelivr and Hugging Face, then cached) only loads while songs are being processed. It runs in a background worker that shuts down when it’s done.</div>
+    <h3 style="margin-top:8px">Mix in keeps</h3>
+    <label>Keeps between round songs <b id="v-keepMix"></b><input data-k="keepMix" type="range" min="0" max="9" step="1"></label>
+    <div class="note" id="keepNote"></div>
     <h3 style="margin-top:8px">Last-play announcement</h3>
     <label class="ck"><input type="checkbox" data-k="announce"> Chime and say this before a song’s last play</label>
     <label>Announcement<input data-k="annText" type="text" maxlength="140"></label>
@@ -271,7 +277,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.18 · 2026-12-04</div>
+    <div class="note">Crate v2.19 · 2026-12-04</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -289,7 +295,7 @@ label.ck input{width:20px;height:20px;flex:none}
 <script>
 {
 const KEY='crate.v1';
-const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,resumeMin:5,autoSplit:true,softBack:false,pick:'newest',block:'cover, karaoke, nightcore, sped up, slowed, reverb, 8d, reaction, lyrics, tutorial, instrumental, live',announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[],subs:[]};
+const DEF={settings:{key:'',round:10,max:10,bonus:2,rotate:1,countAfter:30,minDur:60,chLimit:200,gArt:0,gDesc:0,resumeMin:5,autoSplit:true,softBack:false,keepMix:0,pick:'newest',block:'cover, karaoke, nightcore, sped up, slowed, reverb, 8d, reaction, lyrics, tutorial, instrumental, live',announce:true,annText:'The next song plays for the last time.',keepAlive:true,lockCtl:true,quota:{day:'',used:0}},items:{},queue:[],pos:0,roundNo:1,log:[],subs:[]};
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign(JSON.parse(JSON.stringify(DEF)),S||{});
@@ -397,6 +403,25 @@ const cur=()=>S.items[S.queue[S.pos]];
 function moveSlot(a,b){const n=S.queue.length;if(a===b||!(a>=0&&a<n&&b>=0&&b<n))return false;undoStack.push({q:S.queue.slice(),pos:S.pos,logLen:S.log.length});if(undoStack.length>40)undoStack.shift();
  const was=S.queue[S.pos];S.queue.splice(b,0,S.queue.splice(a,1)[0]);S.pos=Math.max(0,S.queue.indexOf(was));S.mo=S.roundNo;save();renderPlay();return true}
 
+/* mixed play (v2.19): songs from Hard keeps and Keep suggestions played between round songs. They play like a preview:
+   not counted, statuses unchanged. Setting keepMix 0..9: off, 1 per round at a random spot, 1 per 4/3/2 round songs, 1/2/3/5/10 after each round song */
+const KMIX=[0,0,1/4,1/3,1/2,1,2,3,5,10],KMIXT=['Off','1 per round','1 per 4 songs','1 per 3 songs','1 per 2 songs','Every second song','2 after each song','3 after each song','5 after each song','10 after each song'];
+let mixC=0,mixR=null;const mixRecent=[];
+const keepPool=()=>all().filter(i=>i.status==='hard'||i.status==='keep');
+/* a random keep, avoiding the ones heard most recently (the last half of the pool) */
+function pickKeep(){const pool=keepPool();if(!pool.length)return null;const avoid=new Set(mixRecent.slice(-Math.floor(pool.length/2)));
+ const c=pool.filter(i=>!avoid.has(i.id)),src=c.length?c:pool,it=src[Math.floor(Math.random()*src.length)];mixRecent.push(it.id);if(mixRecent.length>500)mixRecent.shift();return it}
+/* how many keeps play after leaving the round song at slot i0 of pass r0 */
+function mixDue(i0,r0){const lv=+S.settings.keepMix||0;if(!lv||!KMIX[lv]&&lv!==1)return 0;
+ if(lv===1){if(!mixR||mixR.r!==r0)mixR={r:r0,at:Math.floor(Math.random()*Math.max(1,S.queue.length)),done:false};if(!mixR.done&&i0>=mixR.at){mixR.done=true;return 1}return 0}
+ mixC+=KMIX[lv];const n=Math.floor(mixC+1e-9);mixC=Math.max(0,mixC-n);return n}
+/* start a run of n keeps; preview.mix = how many more follow this one */
+function mixStart(n){if(n<1)return false;const k=pickKeep();if(!k)return false;preview=Object.assign({},k,{mix:n-1});return true}
+function mixNext(){const left=preview.mix;preview=null;if(left>0)mixStart(left);load()}
+const isMix=()=>!!(preview&&preview.mix!=null);
+/* on a mixed-in keep only some decisions make sense: a hard keep can only be dropped, a keep suggestion can also be hard-kept */
+const mixOk=k=>{if(!isMix())return true;const st=(S.items[preview.id]||preview).status;return k==='drop'||(k==='hard'&&st==='keep')};
+
 /* ---------- player ---------- */
 let loadedId=null,lastSave=0;
 const fmtT=s=>{s=Math.floor(s);const hh=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(hh?hh+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -422,11 +447,13 @@ function stopAll(){if(ready)player.stopVideo();playing=false;renderPP()}
 /* songs to send back to the backlog when they finish (soft keep with that setting on) */
 const leaveSet=new Set();
 function next(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}
+ if(isMix())return mixNext();
+ const i0=S.pos,r0=S.roundNo,fromRound=!preview&&!!cur();
  if(!preview&&cur()&&!ok(cur().id))replaceSlot(cur().id);
  else if(!preview&&cur()&&leaveSet.has(cur().id)){leaveSet.delete(cur().id);replaceSlot(cur().id,true)}
  preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
- if(p<0){newRound(false);p=S.queue.findIndex(ok)}S.pos=Math.max(p,0);save();load()}
-function prev(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}if(ready)player.seekTo(0,true)}
+ if(p<0){newRound(false);p=S.queue.findIndex(ok)}S.pos=Math.max(p,0);if(fromRound&&started)mixStart(mixDue(i0,r0));save();load()}
+function prev(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}if(isMix())preview=null;else if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}if(ready)player.seekTo(0,true)}
 function onState(e){const s=e.data;playing=s===1;renderPP();
  if(s===1&&navigator.mediaSession)navigator.mediaSession.playbackState='playing';
  if(s===2&&document.hidden&&S.settings.keepAlive&&!userPaused&&!announcing)setTimeout(()=>{if(!userPaused&&player.getPlayerState()===2)player.playVideo()},400);
@@ -435,8 +462,8 @@ function onState(e){const s=e.data;playing=s===1;renderPP();
 function endOnce(){if(endSeq===loadSeq)return;endSeq=loadSeq;try{player.stopVideo()}catch(e){}
  const li=loadedId&&S.items[loadedId];if(li&&li.resume){li.resume=0;save()}loadedId=null;
  if(duel){duel.side=duel.side==='a'?'b':'a';load();renderDuel();return}
- if(preview){preview=null;load();return}countIt();next()}
-function onErr(e){if(duel){const x=duelIt();if(x){x.status='bad';x.err=e.data}save();toast('Unplayable, skipped');return newPair()}const it=preview||cur();if(preview){toast('That video can’t be embedded');preview=null;return load()}
+ if(isMix())return mixNext();if(preview){preview=null;load();return}countIt();next()}
+function onErr(e){if(duel){const x=duelIt();if(x){x.status='bad';x.err=e.data}save();toast('Unplayable, skipped');return newPair()}const it=preview||cur();if(isMix()){toast('Unplayable, skipped: '+short(preview.t));return mixNext()}if(preview){toast('That video can’t be embedded');preview=null;return load()}
  if(it){it.status='bad';it.err=e.data;toast('Unplayable, skipped: '+short(it.t));if(replaceSlot(it.id)){save();return load()}}save();next()}
 function countIt(){const it=cur();if(!it||counted||preview||duel)return;counted=true;it.plays++;it.last=Date.now();checkRetire(it);save();renderPlay()}
 setInterval(()=>{if(!ready||!started)return;let t=0,d=0;try{t=player.getCurrentTime()||0;d=player.getDuration()||0}catch(e){}
@@ -473,7 +500,7 @@ function makeSilent(){const sr=8000,n=sr*2,b=new ArrayBuffer(44+n*2),v=new DataV
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;return a}
 function setMedia(it){if(!('mediaSession' in navigator)||!S.settings.lockCtl)return;
- try{navigator.mediaSession.metadata=new MediaMetadata({title:it.t||it.id,artist:it.c||'',album:duel?'Duel':preview?'Preview':'Crate · round '+S.roundNo,artwork:[{src:th(it.id,'hqdefault'),sizes:'480x360',type:'image/jpeg'}]})}catch(e){}}
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:it.t||it.id,artist:it.c||'',album:duel?'Duel':isMix()?'Keeps':preview?'Preview':'Crate · round '+S.roundNo,artwork:[{src:th(it.id,'hqdefault'),sizes:'480x360',type:'image/jpeg'}]})}catch(e){}}
 if('mediaSession' in navigator){const h={play:resume,pause:pause,nexttrack:next,previoustrack:prev};for(const k in h){try{navigator.mediaSession.setActionHandler(k,h[k])}catch(e){}}}
 let ytLoaded=false;
 function loadYT(){if(ytLoaded)return;ytLoaded=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytLoaded=false;toast('Couldn’t load the YouTube player. Are you offline?')};document.head.appendChild(s)}
@@ -482,7 +509,7 @@ function ensureStarted(){if(started)return;loadYT();started=true;embedAll();$('#
 function start(){ensureStarted();ensureQueue();load()}
 
 /* ---------- actions ---------- */
-function act(kind,id){id=id||(preview?preview.id:cur()&&cur().id);const it=S.items[id];
+function act(kind,id){if(!id&&!mixOk(kind))return;id=id||(preview?preview.id:cur()&&cur().id);const it=S.items[id];
  if(!it){if(preview&&kind!=='drop'){addItem({id:preview.id,t:preview.t,c:preview.c,cid:preview.cid,d:preview.d},'discover');return act(kind,id)}return}
  snap(id);const isCur=!preview&&cur()&&cur().id===id;
  if(kind==='drop'){S.log.unshift({id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:it.soft,from:it.status});it.status='dropped';toast('Dropped: '+short(it.t),true);save();if(preview&&preview.id===id)next();else if(isCur){replaceSlot(id)?load():next()}else replaceSlot(id)}
@@ -745,11 +772,12 @@ function renderPlay(){const it=preview||cur(),max=+S.settings.max||10;
  if(it)$('#thumb').src=th(it.id,'hqdefault');else $('#thumb').removeAttribute('src');
  $('#ttl').textContent=it?it.t:'Nothing queued';
  $('#chn').textContent=it?it.c:(all().length?'Everything has been sorted. Add more links or check Keeps.':'Add links in the Library tab');
- let b='';if(preview)b+='<span class="badge pv">Preview</span>';else if(it&&it.status!=='active')b+='<span class="badge">'+({hard:'Hard kept',keep:'Keep suggestion',ignore:'Undecided',dropped:'Dropped',bad:'Unplayable'}[it.status]||'')+'</span>';
+ let b='';if(isMix()){const ks=(S.items[preview.id]||preview).status;b+='<span class="badge km">'+({hard:'Hard keep',keep:'Keep suggestion',dropped:'Dropped'}[ks]||'Keep')+' · mixed in'+(preview.mix?' · '+preview.mix+' more':'')+'</span>'}else if(preview)b+='<span class="badge pv">Preview</span>';else if(it&&it.status!=='active')b+='<span class="badge">'+({hard:'Hard kept',keep:'Keep suggestion',ignore:'Undecided',dropped:'Dropped',bad:'Unplayable'}[it.status]||'')+'</span>';
  if(it&&!preview&&isLong(it))b+='<button class="badge rs" data-a="restart">Mix'+(resumeAt(it)?' · at '+fmtT(it.resume):'')+' · start over</button><button class="badge rs" data-a="split">Split into songs</button>';
  if(it&&!preview&&it.s!=null)b+='<span class="badge">Part '+it.part+' of '+it.parts+'</span>';
  if(it&&!preview){if(it.end)b+='<button class="badge rs" data-a="endclr" title="Remove the end time">Ends at '+fmtT(it.end-(it.s||0))+' ✕</button>';else b+='<button class="badge rs" id="endb" data-a="endhere" title="Stop this song here from now on (skips a video outro)"'+(endShow&&loadedId===it.id?'':' hidden')+'>End song here</button>'}
  $('#badges').innerHTML=b;
+ $('#card').classList.toggle('kept',isMix());document.querySelectorAll('.acts button').forEach(x=>x.disabled=!mixOk(x.dataset.a));
  const n=Math.min(max,40);$('#notch').style.setProperty('--n',n);
  if(it&&!preview){const p=Math.min(it.plays,n),s=Math.min(it.soft*S.settings.bonus,n-p),sd=Math.min((it.sdrop||0)*S.settings.bonus,n-p-s);$('#notch').innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<p?'p':i<p+s?'s':i<p+s+sd?'sd':'')+'"></i>').join('');
   $('#mtxt').textContent=it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep'+(it.soft>1?'s':''):'')+(it.sdrop?' · '+it.sdrop+' soft drop'+(it.sdrop>1?'s':''):'')+' · '+Math.max(0,max-eff(it))+' left'}
@@ -808,6 +836,8 @@ function renderDisc(){$('#dsrc').innerHTML=Object.keys(SRC).map(k=>'<button data
  const n=disc.filter(d=>d.pick&&!S.items[d.id]).length;$('#dall').disabled=!n;$('#dall').textContent=n?'Add '+n+' picked':'Add picked';
  $('#dgrid').innerHTML=disc.map(d=>{const inLib=!!S.items[d.id];return'<div class="tile'+(d.pick||inLib?' add':'')+'" data-id="'+esc(d.id)+'"><img loading="lazy" src="'+th(d.id)+'" alt=""><div class="tt"><b>'+esc(d.t)+'</b><span>'+esc(d.c)+'</span></div><div class="tb"><button data-a="pv" aria-label="Preview">'+ICON.play+'</button><button class="p" data-a="pick" aria-label="Pick"'+(inLib?' disabled':'')+'>'+(d.pick||inLib?ICON.check:ICON.plus)+'</button></div></div>'}).join('')}
 function mixLabels(){const a=+S.settings.gArt||0,b=+S.settings.gDesc||0,c=Math.max(a,b);$('#v-gArt').textContent=a+'%';$('#v-gDesc').textContent=b+'%';
+ const k=+S.settings.keepMix||0,kn=keepPool().length;$('#v-keepMix').textContent=KMIXT[k];
+ $('#keepNote').textContent=k?'Random songs from Hard keeps and Keep suggestions ('+kn+' now) play between the round songs. They aren’t counted and stay where they are.':'Only round songs play. Slide right to mix in songs from Hard keeps and Keep suggestions.';
  $('#mixNote').textContent=c?'Each new pick: '+(100-c)+'% random, '+c+'% themed: '+Math.round(a/(a+b)*100)+'% by artist, '+Math.round(b/(a+b)*100)+'% by description.':'Rounds are fully random (weighted toward songs you’ve heard less).'}
 function renderSet(){mixLabels();if(!EMB.busy)loadEmbs().then(()=>{if(!EMB.busy)$('#embSt').textContent=embSummary()});document.querySelectorAll('[data-k]').forEach(el=>{const v=S.settings[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
  const q=S.settings.quota;$('#quota').textContent='API units used today: '+(q&&q.day===new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})?q.used:0)+' of 10,000 (Discover “similar” costs ~100–200 per run).'}
@@ -879,7 +909,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 
 /* swipe on the card */
 {const c=$('#card');let x0=0,y0=0,dx=0,dy=0,on=false,pid=null;
- const dir=()=>Math.abs(dx)>Math.abs(dy)?(dx>70?'hard':dx<-70?'drop':''):(dy<-70?'soft':dy>70?'sdrop':'');
+ const dir=()=>{const d=Math.abs(dx)>Math.abs(dy)?(dx>70?'hard':dx<-70?'drop':''):(dy<-70?'soft':dy>70?'sdrop':'');return d&&mixOk(d)?d:''};
  c.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;pid=e.pointerId;x0=e.clientX;y0=e.clientY;dx=dy=0;c.classList.add('drag');c.setPointerCapture(pid)});
  c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform='translate('+dx+'px,'+dy+'px) rotate('+dx/25+'deg)';c.dataset.dir=dir();$('#tag').textContent={drop:'Drop',soft:'Soft keep',hard:'Hard keep',sdrop:'Soft drop'}[c.dataset.dir]||''});
  const end=()=>{if(!on)return;on=false;c.classList.remove('drag');const d=dir();c.dataset.dir='';
@@ -910,7 +940,7 @@ if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 /* test hook, only with ?test in the address */
-if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,preview:()=>preview,mixDue,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
 }
 </script>
 </body>

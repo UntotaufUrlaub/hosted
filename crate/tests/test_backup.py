@@ -25,7 +25,7 @@ def make_state(n):
         items[vid] = it
     ids = list(items)
     return {"settings":{"key":"AIzaTESTKEY","round":8,"max":10,"bonus":2,"rotate":1,"countAfter":30,"minDur":60,"chLimit":200,"gArt":40,"gDesc":60,
-            "resumeMin":5,"autoSplit":True,"softBack":False,"pick":"newest","block":"cover, live","announce":True,"annText":"Letztes Mal","keepAlive":True,"lockCtl":False,"quota":{"day":"2026-12-02","used":321}},
+            "resumeMin":5,"autoSplit":True,"softBack":False,"keepMix":0,"pick":"newest","block":"cover, live","announce":True,"annText":"Letztes Mal","keepAlive":True,"lockCtl":False,"quota":{"day":"2026-12-02","used":321}},
             "items":items,"queue":[i for i in ids if items[i]["status"]=="active"][:8],"pos":3,"roundNo":17,
             "log":[{"id":ids[4],"t":"x","c":"y","at":1764000000000,"plays":2,"soft":0,"from":"active"},{"id":ids[5],"t":"a","c":"b","at":1764000000001,"plays":5,"soft":0,"sdrop":3,"from":"active","auto":True}],
             "subs":[{"id":"sabc","kind":"search","q":"Beyoncé","name":"Beyoncé","created":1,"since":2,"lastCheck":int(time.time()*1000),"added":4},{"id":"sdef","kind":"channel","q":"UCx","cid":"UCxxxxxxxxxxxxxxxxxxxxxx","name":"Chan","created":1,"since":2,"lastCheck":int(time.time()*1000),"added":0,"paused":True}]}

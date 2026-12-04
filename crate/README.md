@@ -53,6 +53,12 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - **Later:** the current song goes back to the backlog with its counts kept, and its slot is refilled immediately. There's deliberately **no cooldown** (user decision).
 - **Setting `softBack`** (off by default): soft drop also sends the song back to the backlog immediately; a soft keep does so once the song finishes playing.
 
+### Mix in keeps (v2.19)
+- Settings → **Mix in keeps**: a slider `keepMix` (0–9, default 0 = off) that plays random songs from **Hard keeps and Keep suggestions** between the round songs. Steps: Off · 1 per round (after a random slot of each pass) · 1 per 4 / 3 / 2 round songs · every second song (1 : 1) · 2 / 3 / 5 / 10 after each round song.
+- Keeps come after a round song is left (it ended or you pressed Next; not after a drop, which refills the slot in place). Fractional steps use a running credit (`mixC`, in memory only), so "1 per 4" is every 4th round song. Picks are uniform, avoiding the most recent half of the pool. Nothing is stored for this besides the setting.
+- A mixed-in keep plays like a preview (`preview` = a copy of the item with `mix` = how many keeps still follow): **not counted**, no announcement, no mix resume, status unchanged. The round's position has already moved on, so when the run ends the next round song plays. Next skips to the next keep (or back to the round). Previous leaves the run and goes back to the round song before it. Play now, a strip tap or New round end the run.
+- The card gets a **golden frame** and a badge ("Hard keep · mixed in · 2 more"). Only decisions that change something are active (`mixOk()`): on a hard keep only **Drop**; on a keep suggestion **Drop** and **Hard keep** (it stays playing, then only Drop is left). The other buttons are greyed out and their swipes snap back. Later is ignored.
+
 ### Sampling (`fill()`)
 - Base weight `1 / (1 + eff)`: less-heard songs are likelier. Songs from subscriptions get **no boost** (user decision: new isn't more important).
 - Two sliders, `gArt` (group by artist) and `gDesc` (group by description), 0–100. Each pick is "themed" with probability `max(gArt, gDesc)`; otherwise random.
@@ -126,7 +132,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 ```js
 S = {
   settings: { key, round:10, max:10, bonus:2, rotate:1, countAfter:30, minDur:60, chLimit:200,
-              gArt:0, gDesc:0, resumeMin:5, autoSplit:true, softBack:false, pick:'newest',
+              gArt:0, gDesc:0, resumeMin:5, autoSplit:true, softBack:false, keepMix:0, pick:'newest',
               block:'cover, karaoke, …', announce:true, annText:'…', keepAlive:true, lockCtl:true,
               quota:{day, used} },             // quota day = Pacific time (YouTube's reset)
   items: { [id]: Item },
@@ -169,6 +175,7 @@ In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`)
 pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
 python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status
 python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-drag by touch (phone emulation) and mouse, swipe still scrolls, tap still plays
+python3 crate/tests/test_keepmix.py    # mix in keeps: off by default, each slider step's ratio, not counted, greyed decisions, golden frame, drop, Previous, 360 px settings
 python3 crate/tests/test_endtime.py    # song end time: chip in the second half, End song here, Undo, Ends at / clear, split parts, 360 px layout
 python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
 ```
