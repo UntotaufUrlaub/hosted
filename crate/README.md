@@ -74,6 +74,12 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
   - The original video gets status `split` (out of rotation). Library → "Split mixes" → undo split removes the parts that are still active.
   - Automatic on import when `autoSplit` is on (default) and the video is longer than the `resumeMin` limit (5 min if that's 0). Manual: the "Split into songs" chip on the card. Needs the API key. Tracklists that are only in comments aren't detected.
 
+### Song end time (v2.18)
+- For videos with an outro after the song. In the second half of the playing song, a quiet **End song here** chip appears on the card (hidden in the first half so it doesn't clutter the card). Tapping it stores the current position as `Item.end` (whole seconds, video time) and ends the song right away, as if it had finished: the play counts and the next song starts. Undoable.
+- From then on the card shows **Ends at m:ss ✕** instead (time relative to the start of a split part); tapping it removes the end time, and the song keeps playing.
+- The 1 s ticker ends the song at `end` (same check as split parts, so up to about a second late; not passed to YouTube as `endSeconds`, so removing it works on the loaded video). Progress bar and the count threshold use the shortened length. A remembered mix position past the end is ignored.
+- Split parts: `endOf()` takes the earlier of `end` and the part's `e`, so an end inside the part wins and the part still loads with its own `endSeconds`. Applies in duel and preview too; the chip is only shown in the round.
+
 ### Duel (Keeps → Keep suggestions → "Duel")
 - Pool: **only** status `keep`. Pairs are the most similar first: the average of artist distance (same artist = 0) and description distance if both have embeddings. Undecided pairs are remembered for the session.
 - The two **whole songs alternate**; tap a cover to switch. **Not counted.** Options: Keep left/right (→ `hard`), Drop left/right (→ dropped and logged), Undecided (new pair), Undo (restores the song and the pair). Leaving the view ends the duel and resumes the round.
@@ -133,7 +139,8 @@ Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft,
          status: 'active'|'hard'|'keep'|'ignore'|'dropped'|'bad'|'split',
          src: 'link'|'sub'|'discover'|'split', last?, keptAt?, retiredAt?, err?, resume?, sub?,
          x? /*text to embed*/, s?, e?, chap?, part?, parts? /*split parts*/,
-         pn? /*roundNo of the pass it was added with Play now*/, a? /*artist set by hand*/ }
+         pn? /*roundNo of the pass it was added with Play now*/, a? /*artist set by hand*/,
+         end? /*hand-set end time in video seconds, v2.18*/ }
 ```
 Split part ids are `VIDEOID@start`; `vidOf(id)`, `th(id)` and `yurl(id)` handle them (the link gets `&t=…s`).
 
@@ -162,6 +169,7 @@ In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`)
 pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
 python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status
 python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-drag by touch (phone emulation) and mouse, swipe still scrolls, tap still plays
+python3 crate/tests/test_endtime.py    # song end time: chip in the second half, End song here, Undo, Ends at / clear, split parts, 360 px layout
 python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
 ```
 Both serve the repository on localhost, block all external traffic, and replace YouTube with a fake player (`window.__yt`, with `__speed` for fast-forward and `__yt.end()`) and a mocked Data API.

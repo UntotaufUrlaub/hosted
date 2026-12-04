@@ -61,6 +61,7 @@ nav button.on{color:var(--ink)}nav button.on svg{stroke:var(--acc)}
 #card[data-dir=sdrop] #tag{opacity:1;background:var(--sdrop)}
 .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#ffffff14;color:var(--mute);margin-right:6px}
 .badge.rs{background:#ffffff22;color:var(--ink);border:0;min-height:30px;padding:2px 10px;font-size:12px;cursor:pointer}
+.badge[hidden]{display:none}
 .badge.pv{background:var(--soft);color:#0b1a24}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
 .acts button{min-height:64px;flex-direction:column;gap:0;font-size:13px;line-height:1.25;padding:4px 2px;white-space:nowrap}
@@ -152,7 +153,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.17 · 2026-12-04</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.18 · 2026-12-04</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -269,7 +270,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.17 · 2026-12-04</div>
+    <div class="note">Crate v2.18 · 2026-12-04</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -400,7 +401,10 @@ let loadedId=null,lastSave=0;
 const fmtT=s=>{s=Math.floor(s);const hh=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(hh?hh+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 /* long videos (mixes) remember where you stopped */
 const isLong=it=>{const lim=(+S.settings.resumeMin||0)*60;return lim>0&&it&&(it.d||0)>lim};
-const resumeAt=it=>isLong(it)&&it.resume>5&&it.resume<(it.d||1e9)-10?Math.floor(it.resume):0;
+const resumeAt=it=>isLong(it)&&it.resume>5&&it.resume<(it.end||it.d||1e9)-10?Math.floor(it.resume):0;
+/* where a song stops: a hand-set end time (Item.end, v2.18, to skip a video outro) or a split part's end, whichever comes first */
+const endOf=it=>{const u=it&&it.end>(it.s||0)?it.end:0,e=it&&it.e||0;return u&&(!e||u<e)?u:e};
+let endShow=false;
 function stash(){if(!ready||!loadedId)return;const it=S.items[loadedId];if(!it||!isLong(it))return;let t=0;try{t=player.getCurrentTime()||0}catch(e){}if(t>5){it.resume=t;save()}}
 let player=null,ready=false,started=false,counted=false,preview=null,userPaused=false,playing=false,pendingLoad=false;
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1,origin:location.origin},
@@ -408,7 +412,7 @@ window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',heig
 const duelIt=()=>duel&&S.items[duel[duel.side]]||null;
 let loadSeq=0,endSeq=-1;
 function load(){renderPlay();const it=duelIt()||preview||cur();if(!started)return;if(!it){stopAll();return}
- if(!ready){pendingLoad=true;return}pendingLoad=false;counted=false;userPaused=false;stash();loadedId=null;
+ if(!ready){pendingLoad=true;return}pendingLoad=false;counted=false;userPaused=false;endShow=false;stash();loadedId=null;
  const go=()=>{if((duelIt()||preview||cur())!==it)return;loadedId=it.id;loadSeq++;const o={videoId:vidOf(it.id)};
   if(it.s!=null){o.startSeconds=it.s;if(it.e)o.endSeconds=it.e}else{const r=(preview||duel)?0:resumeAt(it);if(r){o.startSeconds=r;toast('Resuming at '+fmtT(r))}}
   player.loadVideoById(o);setMedia(it)};const key=it.id+':'+it.plays;
@@ -435,9 +439,10 @@ function onErr(e){if(duel){const x=duelIt();if(x){x.status='bad';x.err=e.data}sa
  if(it){it.status='bad';it.err=e.data;toast('Unplayable, skipped: '+short(it.t));if(replaceSlot(it.id)){save();return load()}}save();next()}
 function countIt(){const it=cur();if(!it||counted||preview||duel)return;counted=true;it.plays++;it.last=Date.now();checkRetire(it);save();renderPlay()}
 setInterval(()=>{if(!ready||!started)return;let t=0,d=0;try{t=player.getCurrentTime()||0;d=player.getDuration()||0}catch(e){}
- const li=loadedId&&S.items[loadedId],seg=!!(li&&li.s!=null),ps=player.getPlayerState?player.getPlayerState():-1,t0=seg?li.s:0,dd=seg?((li.e||d)-li.s):d,rt=t-t0;
+ const li=loadedId&&S.items[loadedId],seg=!!(li&&li.s!=null),ps=player.getPlayerState?player.getPlayerState():-1,t0=seg?li.s:0,full=seg?((li.e||d)-li.s):d,E=endOf(li),dd=E?E-t0:full,rt=t-t0;
  $('#prog i').style.width=dd>0?Math.max(0,Math.min(100,rt/dd*100))+'%':'0';
- if(seg&&li.e&&ps===1&&t>=li.e-.3){endOnce();return}
+ if(E&&ps===1&&t>=E-.3){endOnce();return}
+ const sh=!!(li&&li===cur()&&!preview&&!duel&&!li.end&&full>0&&rt>=full*.5);if(sh!==endShow){endShow=sh;const b=$('#endb');if(b)b.hidden=!sh}
  if(li&&!seg&&!preview&&!duel&&d>0&&ps===1){if(!li.d){li.d=Math.round(d);save()}if(isLong(li)&&t>5){li.resume=t;if(Date.now()-lastSave>10000){lastSave=Date.now();save()}}}
  if(!preview&&!duel&&!counted&&ps===1&&rt>=Math.min(+S.settings.countAfter||30,dd>0?dd*.5:1e9))countIt()},1000);
 function pause(){userPaused=true;if(ready)player.pauseVideo();if(sil)sil.pause();if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}
@@ -742,6 +747,7 @@ function renderPlay(){const it=preview||cur(),max=+S.settings.max||10;
  let b='';if(preview)b+='<span class="badge pv">Preview</span>';else if(it&&it.status!=='active')b+='<span class="badge">'+({hard:'Hard kept',keep:'Keep suggestion',ignore:'Ignore bucket',dropped:'Dropped',bad:'Unplayable'}[it.status]||'')+'</span>';
  if(it&&!preview&&isLong(it))b+='<button class="badge rs" data-a="restart">Mix'+(resumeAt(it)?' · at '+fmtT(it.resume):'')+' · start over</button><button class="badge rs" data-a="split">Split into songs</button>';
  if(it&&!preview&&it.s!=null)b+='<span class="badge">Part '+it.part+' of '+it.parts+'</span>';
+ if(it&&!preview){if(it.end)b+='<button class="badge rs" data-a="endclr" title="Remove the end time">Ends at '+fmtT(it.end-(it.s||0))+' ✕</button>';else b+='<button class="badge rs" id="endb" data-a="endhere" title="Stop this song here from now on (skips a video outro)"'+(endShow&&loadedId===it.id?'':' hidden')+'>End song here</button>'}
  $('#badges').innerHTML=b;
  const n=Math.min(max,40);$('#notch').style.setProperty('--n',n);
  if(it&&!preview){const p=Math.min(it.plays,n),s=Math.min(it.soft*S.settings.bonus,n-p),sd=Math.min((it.sdrop||0)*S.settings.bonus,n-p-s);$('#notch').innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<p?'p':i<p+s?'s':i<p+s+sd?'sd':'')+'"></i>').join('');
@@ -826,6 +832,8 @@ document.addEventListener('click',async e=>{const ae=e.target.closest('[data-art
  if(a==='split')return splitNow(cur());
  if(a==='unsplit')return unsplit(id);
  if(a==='restart'){const it=cur();if(it){it.resume=0;save()}if(ready&&loadedId&&it&&loadedId===it.id)player.seekTo(0,true);renderPlay();return toast('Starting from the beginning')}
+ if(a==='endhere'){const it=cur();if(!it||!ready||loadedId!==it.id)return;let t=0;try{t=player.getCurrentTime()||0}catch(e){}if(t<=(it.s||0)+5)return;snap(it.id);it.end=Math.floor(t);save();toast('Ends at '+fmtT(it.end-(it.s||0))+' from now on',true);return endOnce()}
+ if(a==='endclr'){const it=cur();if(!it)return;snap(it.id);delete it.end;save();renderPlay();return toast('End time removed',true)}
  if(a==='more'){lmax+=300;return renderLib()}
  if(a==='embnow'){t.disabled=true;t.textContent='Computing… (first time downloads ~30 MB)';return embedAll(true).then(render)}
  if(a==='restore')return restoreDrop(+t.dataset.i);
@@ -901,7 +909,7 @@ if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 /* test hook, only with ?test in the address */
-if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
 }
 </script>
 </body>
