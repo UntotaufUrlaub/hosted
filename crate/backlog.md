@@ -13,6 +13,10 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Linking a file to a keep entry by hand is a must, because CD rips will often have slightly different names.
   - Nice to have: register music folders and let Crate scan them now and then for exact name matches.
   - Crate is browser-only, so it can only reach files you grant it: a folder picked via the File System Access API (support on Android Brave needs checking) or files picked each time. Related to the playlist item above.
+- BM25 song similarity: a cheap text distance as a middle option between plain artist matching (`artistKey`) and description embeddings. Score songs against each other with BM25 over title, artist, channel and tags (maybe the description start), all computed in plain JS: no model download, no worker, instant on the phone.
+  - Could fill in wherever embeddings are used today, for songs without an embedding or when you don't want to load the 30 MB model: description picks in `fill()` (README "Sampling"), "Similar" list order `groupList` (README "List order"), and duel pairing (README "Duel").
+  - Needs the text kept: the description (`item.x`) is deleted after embedding today, so tags and description would have to be stored (short) for BM25 to use them.
+  - Open question: a third slider next to `gArt`/`gDesc`, or BM25 as the automatic fallback inside the description pick.
 
 ## Done
 
