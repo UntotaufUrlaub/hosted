@@ -9,6 +9,10 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Also suggest it when an artist has at least one keep or soft keep but a keep to drop ratio worse than 1 to 10. Soft keeps and soft drops count as half on each side.
 - LLM-boosted Discover: send the keep songs (artist and title) to an LLM and get back 10 to 20 smart YouTube searches based on the library (similar artists, genres, moods), then run them through the existing Discover search.
   - Crate is browser-only, so you paste your own LLM API key once in Settings; it's stored only on the phone, like the YouTube key. Gemini's free tier is a likely fit.
+- Local files for keep songs: link a keep song to a local audio file (bought digitally, an EP, a ripped CD) so Crate plays that file instead of loading YouTube.
+  - Linking a file to a keep entry by hand is a must, because CD rips will often have slightly different names.
+  - Nice to have: register music folders and let Crate scan them now and then for exact name matches.
+  - Crate is browser-only, so it can only reach files you grant it: a folder picked via the File System Access API (support on Android Brave needs checking) or files picked each time. Related to the playlist item above.
 
 ## Done
 
