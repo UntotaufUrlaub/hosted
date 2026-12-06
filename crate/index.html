@@ -170,7 +170,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.23 · 2026-12-06</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.24 · 2026-12-06</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -290,7 +290,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.23 · 2026-12-06</div>
+    <div class="note">Crate v2.24 · 2026-12-06</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -858,7 +858,9 @@ const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+lab
 const LF={active:'Backlog',artists:'Artists',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Undecided',bad:'Unplayable',split:'Split mixes',all:'All'};
 const isNewSub=i=>i.sub&&i.status==='active'&&!i.plays;
 /* Artists (v2.22): Library → Artists lists every artist with listens and how their songs ended up; tap one for details, weekly listening and artist drop */
-let aSel=null,asort='plays';const ASORT={plays:'Most played',songs:'Most songs',az:'A–Z',sug:'Drop suggested'};
+let aSel=null,asort='plays',ahide=false;try{ahide=localStorage.getItem('crate.ahide')==='1'}catch(e){}
+/* an artist counts as dropped when every one of their songs is dropped (v2.24) */
+const allDropped=a=>a.dropped===a.n;const ASORT={plays:'Most played',songs:'Most songs',az:'A–Z',sug:'Drop suggested'};
 const OUT=[['hard','Hard keep'],['keep','Keep suggestion'],['ignore','Undecided'],['dropped','Dropped'],['active','In backlog']];
 const abar=a=>'<div class="abar">'+OUT.map(([k])=>a[k]?'<i class="ab-'+k+'" style="width:'+(a[k]/a.n*100)+'%"></i>':'').join('')+'</div>';
 const pl=(n,w)=>n+' '+w+(n===1?'':'s');
@@ -877,9 +879,9 @@ function renderArtists(list,q){const st=artistStats(),el=$('#llist');let a=st.fi
    '<div class="note" style="margin-top:6px">'+(a.drop.length?'Drops their songs in the backlog and Undecided that have no soft keep. Keeps and soft-kept songs stay. Undoable.':'Nothing to drop: every song is kept, soft-kept or already dropped.')+'</div></li>'+
    items.map(i=>row(i,libActs(i))).join('');return}
  aSel=null;
- let L=st;if(q)L=L.filter(x=>x.name.toLowerCase().includes(q));if(asort==='sug')L=L.filter(x=>x.sug);
- L.sort(asort==='az'?(x,y)=>x.name.localeCompare(y.name):asort==='songs'?(x,y)=>y.n-x.n||y.plays-x.plays:(x,y)=>y.plays-x.plays||y.n-x.n);
- const e=$('#lord');e.style.display='';e.innerHTML=Object.keys(ASORT).map(k=>'<button data-asort="'+k+'" class="'+(asort===k?'on':'')+'">'+ASORT[k]+(k==='sug'?' '+st.filter(x=>x.sug).length:'')+'</button>').join('');
+ let L=st;if(q)L=L.filter(x=>x.name.toLowerCase().includes(q));if(ahide)L=L.filter(x=>!allDropped(x));if(asort==='sug')L=L.filter(x=>x.sug);
+ L.sort(asort==='az'?(x,y)=>x.name.localeCompare(y.name):asort==='songs'?(x,y)=>y.n-x.n||y.plays-x.plays:(x,y)=>y.plays-x.plays||x.dropped/x.n-y.dropped/y.n||y.n-x.n);
+ const e=$('#lord');e.style.display='';e.innerHTML='<button data-a="ahide" class="'+(ahide?'on':'')+'" aria-pressed="'+ahide+'">Hide dropped '+st.filter(allDropped).length+'</button>'+Object.keys(ASORT).map(k=>'<button data-asort="'+k+'" class="'+(asort===k?'on':'')+'">'+ASORT[k]+(k==='sug'?' '+st.filter(x=>x.sug).length:'')+'</button>').join('');
  el.innerHTML=L.slice(0,lmax).map(x=>'<li><button class="arow" data-a="artopen" data-ak="'+esc(x.k)+'"><div><b>'+esc(x.name)+'</b><small>'+pl(x.n,'song')+' · '+pl(x.plays,'play')+'</small>'+abar(x)+'<small>'+OUT.filter(([k])=>x[k]).map(([k,l])=>x[k]+' '+l.toLowerCase()).join(' · ')+'</small></div>'+(x.sug?'<span class="atag">Drop?</span>':'')+'</button></li>').join('')+
   (L.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(L.length-lmax)+')</button></li>':'')||'<li class="empty"><b>No artists</b>'+(asort==='sug'?'No artist meets the drop rule (10 drops, more than 10 per keep).':'Nothing matches.')+'</li>'}
 /* bring the chip row under the sticky header, so an opened artist starts at the top of the screen */
@@ -940,6 +942,7 @@ document.addEventListener('click',async e=>{const ae=e.target.closest('[data-art
  if(a==='more'){lmax+=300;return renderLib()}
  if(a==='artopen'){aSel=t.dataset.ak;renderLib();return artTop()}
  if(a==='artback'){aSel=null;renderLib();return artTop()}
+ if(a==='ahide'){ahide=!ahide;try{localStorage.setItem('crate.ahide',ahide?'1':'')}catch(e){}lmax=150;return renderLib()}
  if(a==='artdrop')return dropArtist(t.dataset.ak);
  if(a==='embnow'){t.disabled=true;t.textContent='Computing… (first time downloads ~30 MB)';return embedAll(true).then(render)}
  if(a==='restore')return restoreDrop(+t.dataset.i);
