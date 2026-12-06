@@ -236,6 +236,31 @@ with sync_playwright() as p:
     la=pg.evaluate("__c.lastAnn()")
     check(la.startswith("x ") and "1 soft drop" in la, "before the last play the announcement includes the status: "+la)
     pg.evaluate("(()=>{const S=__c.S();S.settings.announce=false;__c.save()})()"); pg.wait_for_timeout(1500)
+    # ---- soft keep / soft drop during the last play, after it was counted (v2.25)
+    def last_play(soft=0,sdrop=0):
+        q=S()["queue"]; cid=q[(S()["pos"]+1)%len(q)]
+        pg.evaluate(f"(()=>{{const S=__c.S();S.settings.announce=true;Object.assign(S.items['{cid}'],{{plays:9,soft:{soft},sdrop:{sdrop},status:'active'}});__c.save()}})()")
+        pg.evaluate(f"__c.playNow('{cid}')"); pg.wait_for_timeout(1500)
+        la=pg.evaluate("__c.lastAnn()"); pg.evaluate("window.__speed=30"); pg.wait_for_timeout(1300); pg.evaluate("window.__speed=0")
+        return cid,la
+    cid,la=last_play()
+    check(la=="x", "plays 9 of 10, no soft keeps: last-play announcement plays ("+la+")")
+    it=S()["items"][cid]; check(it["plays"]==10 and it["status"]=="ignore", "10th play counted: song goes to Undecided ("+it["status"]+")")
+    pg.click(".acts [data-a=soft]"); pg.wait_for_timeout(300)
+    it=S()["items"][cid]; check(it["soft"]==1 and it["status"]=="keep", "soft keep during that play moves it to Keep suggestions ("+it["status"]+")")
+    check(pg.evaluate("__c.S().queue[__c.S().pos]")==cid and calls()[-1]["videoId"]==V(cid), "and the song keeps playing")
+    pg.click("#undo"); pg.wait_for_timeout(300); check(S()["items"][cid]["status"]=="ignore" and S()["items"][cid]["soft"]==0, "Undo puts it back to Undecided")
+    pg.evaluate("__yt.end()"); pg.wait_for_timeout(400); check(cid not in S()["queue"], "the retired song leaves the round when it ends")
+    cid,la=last_play()
+    pg.click(".acts [data-a=sdrop]"); pg.wait_for_timeout(400); it=S()["items"][cid]
+    check(it["status"]=="dropped" and S()["log"][0]["id"]==cid and S()["log"][0].get("auto"), "soft drop during that play drops it ("+it["status"]+")")
+    cid,la=last_play(sdrop=1)
+    check(S()["items"][cid]["status"]=="dropped" and S()["log"][0]["id"]==cid, "soft drops only: the 10th play auto-drops it")
+    n=len(S()["log"]); pg.click(".acts [data-a=soft]"); pg.wait_for_timeout(300); it=S()["items"][cid]
+    check(it["status"]=="keep" and len(S()["log"])==n-1, "soft keep during that play moves it to Keep suggestions and takes it out of Drops")
+    pg.click("#undo"); pg.wait_for_timeout(300)
+    check(S()["items"][cid]["status"]=="dropped" and len(S()["log"])==n and S()["log"][0]["id"]==cid, "Undo puts the auto-drop back")
+    pg.evaluate("(()=>{const S=__c.S();S.settings.announce=false;__c.save()})()")
     # ---- themed artist picks: artist first, weight log2(1 + songs in round)
     themed=pg.evaluate("""(()=>{const S=__c.S(),keep={items:S.items,set:S.settings};
      const mk=(i,a)=>({id:'th'+i,t:a+' - Song '+i,c:'C'+a,plays:0,soft:0,status:'active'});const it={};

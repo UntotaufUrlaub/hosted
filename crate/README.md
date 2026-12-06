@@ -39,6 +39,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - A play counts once per playback, after `min(countAfter (30 s), 50 % of the duration)`, or when the song ends. For split parts, time is measured relative to the part.
 - `eff = plays + bonus × (soft + sdrop)`. When `eff ≥ max` (default 10) the song retires:
   `soft > 0` → `keep` (Keep suggestions); else `sdrop > 0` → `dropped` (logged with `auto: true`); else `ignore`.
+  - The last play usually retires the song while it's still playing (it's counted after 30 s). A soft keep or soft drop during the rest of that play still decides where it goes (v2.25, `retiredNow`): Undecided → Keep suggestions on a soft keep, Undecided → dropped on a soft drop, auto-dropped → Keep suggestions on a soft keep (its Drops entry is removed; Undo brings it back). Before v2.25 it was only "noted" and the song stayed in Undecided.
 - Before a song's **last** play (`eff + 1 ≥ max`), Crate plays a chime and speaks `annText` via the browser's `speechSynthesis` (the phone's TTS). German voice if the text looks German. Optional.
   - If the song has soft keeps or soft drops, a status sentence follows the text (`annStatus()`), in German if the text looks German: e.g. "It has 2 soft keeps and 1 soft drop. Afterwards it goes to keep suggestions." or "It has 1 soft drop. Afterwards it gets dropped." Songs with neither get no extra sentence (they go to Undecided).
 - Preview plays (Discover) and duel plays are **never** counted.
@@ -188,7 +189,7 @@ In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`)
 ### Tests
 ```bash
 pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
-python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status
+python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status, soft keep/drop during the last play
 python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-drag by touch (phone emulation) and mouse, swipe still scrolls, tap still plays
 python3 crate/tests/test_keepmix.py    # mix in keeps: off by default, each slider step's ratio, not counted, greyed decisions, golden frame, drop, Previous, 360 px settings
 python3 crate/tests/test_endtime.py    # song end time: chip in the second half, End song here, Undo, Ends at / clear, split parts, 360 px layout

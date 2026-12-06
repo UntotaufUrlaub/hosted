@@ -170,7 +170,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.24 · 2026-12-06</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.25 · 2026-12-06</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -290,7 +290,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.24 · 2026-12-06</div>
+    <div class="note">Crate v2.25 · 2026-12-06</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -341,12 +341,15 @@ const ICON={
 let toastT;const undoStack=[];
 function toast(msg,canUndo){$('#tmsg').textContent=msg;$('#tundo').style.display=canUndo&&undoStack.length?'':'none';$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),3200)}
 function snap(id){undoStack.push({id,it:JSON.parse(JSON.stringify(S.items[id])),logLen:S.log.length,q:S.queue.slice(),pos:S.pos});if(undoStack.length>40)undoStack.shift()}
-function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;if(u.it)S.items[u.id]=u.it;if(u.its)Object.assign(S.items,u.its);if(u.id)leaveSet.delete(u.id);if(u.roundNo)S.roundNo=u.roundNo;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast(u.it?'Undone: '+short(u.it.t):'Undone')}
+function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;if(u.it)S.items[u.id]=u.it;if(u.its)Object.assign(S.items,u.its);if(u.id)leaveSet.delete(u.id);if(u.roundNo)S.roundNo=u.roundNo;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.log0)S.log.unshift(u.log0);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast(u.it?'Undone: '+short(u.it.t):'Undone')}
 
 /* ---------- rotation logic ---------- */
+/* where a song goes once its plays are used up; retiredNow = the playing song retired during this play (a soft keep/drop then still decides, v2.25) */
+const retireTo=it=>it.soft>0?'keep':it.sdrop>0?'dropped':'ignore';let retiredNow=null;
 function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){
- if(!it.soft&&it.sdrop>0){S.log.unshift({id:it.id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:0,sdrop:it.sdrop,from:'active',auto:true});it.status='dropped'}
- else it.status=it.soft>0?'keep':'ignore';
+ if(retireTo(it)==='dropped'){S.log.unshift({id:it.id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:0,sdrop:it.sdrop,from:'active',auto:true});it.status='dropped'}
+ else it.status=retireTo(it);
+ if(cur()&&cur().id===it.id&&!preview)retiredNow=it.id;
  it.retiredAt=Date.now();if(!(cur()&&cur().id===it.id))replaceSlot(it.id);toast('“'+short(it.t)+'” '+(it.status==='dropped'?'auto-dropped (soft drops, no soft keep)':'moved to '+(it.status==='keep'?'Keep suggestions':'Undecided')),true)}}
 /* artist: "Artist - Song" titles win over the channel name (labels, compilations), except
    - Topic channels ("Artist - Topic"): the channel is the artist, their titles are "Song - Remastered 2011" and the like
@@ -477,7 +480,7 @@ window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',heig
 const duelIt=()=>duel&&S.items[duel[duel.side]]||null;
 let loadSeq=0,endSeq=-1;
 function load(){renderPlay();const it=duelIt()||preview||cur();if(!started)return;if(!it){stopAll();return}
- if(!ready){pendingLoad=true;return}pendingLoad=false;counted=false;userPaused=false;endShow=false;stash();loadedId=null;
+ if(!ready){pendingLoad=true;return}pendingLoad=false;counted=false;retiredNow=null;userPaused=false;endShow=false;stash();loadedId=null;
  const go=()=>{if((duelIt()||preview||cur())!==it)return;loadedId=it.id;loadSeq++;const o={videoId:vidOf(it.id)};
   if(it.s!=null){o.startSeconds=it.s;if(it.e)o.endSeconds=it.e}else{const r=(preview||duel)?0:resumeAt(it);if(r){o.startSeconds=r;toast('Resuming at '+fmtT(r))}}
   player.loadVideoById(o);setMedia(it)};const key=it.id+':'+it.plays;
@@ -551,13 +554,13 @@ function start(){ensureStarted();ensureQueue();load()}
 /* ---------- actions ---------- */
 function act(kind,id){if(!id&&!mixOk(kind))return;id=id||(preview?preview.id:cur()&&cur().id);const it=S.items[id];
  if(!it){if(preview&&kind!=='drop'){addItem({id:preview.id,t:preview.t,c:preview.c,cid:preview.cid,d:preview.d},'discover');return act(kind,id)}return}
- snap(id);const isCur=!preview&&cur()&&cur().id===id;
+ snap(id);const isCur=!preview&&cur()&&cur().id===id,redo=()=>{if(!(isCur&&retiredNow===id&&retireTo(it)!==it.status))return false;if(it.status==='dropped'&&S.log[0]&&S.log[0].id===id&&S.log[0].auto)undoStack[undoStack.length-1].log0=S.log.shift();it.status='active';checkRetire(it);return true};
  if(kind==='drop'){S.log.unshift({id,t:it.t,c:it.c,at:Date.now(),plays:it.plays,soft:it.soft,from:it.status});it.status='dropped';toast('Dropped: '+short(it.t),true);save();if(preview&&preview.id===id)next();else if(isCur){replaceSlot(id)?load():next()}else replaceSlot(id)}
  else if(kind==='later'){if(!S.queue.includes(id)){undoStack.pop();return toast('That song isn’t in the current round')}const g=replaceSlot(id,true);if(!g){undoStack.pop();return toast('Nothing else in the backlog to swap in')}toast('Back to the backlog. Plays and keeps are remembered.',true);save();if(isCur&&started)load()}
- else if(kind==='sdrop'){it.sdrop=(it.sdrop||0)+1;if(it.status==='active'){toast('Soft drop · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft drop noted',true);save();
+ else if(kind==='sdrop'){it.sdrop=(it.sdrop||0)+1;if(it.status==='active'){toast('Soft drop · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else if(!redo())toast('Soft drop noted',true);save();
   if(S.settings.softBack&&it.status==='active'&&!preview&&S.queue.includes(id)&&replaceSlot(id,true)){if(isCur&&started)load()}
   else if(isCur||(preview&&preview.id===id))next()}
- else if(kind==='soft'){it.soft++;if(it.status==='active'){toast('Soft keep · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else toast('Soft keep noted',true);
+ else if(kind==='soft'){it.soft++;if(it.status==='active'){toast('Soft keep · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else if(!redo())toast('Soft keep noted',true);
   if(S.settings.softBack&&it.status==='active'&&!preview&&S.queue.includes(id)){if(isCur)leaveSet.add(id);else replaceSlot(id,true)}}
  else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();if(!isCur)replaceSlot(id);toast('Hard keep: in Keeps, out of rotation',true)}
  else if(kind==='revive'){it.status='active';it.plays=0;it.soft=0;it.sdrop=0;delete it.err;toast('Back in rotation',true)}
