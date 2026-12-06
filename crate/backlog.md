@@ -3,6 +3,8 @@
 Ideas for potential features. Nothing here is decided or scheduled yet.
 
 - A playlist feature (including local songs)
+  - Smart mood search: pick songs for what you feel like right now, e.g. chill, pushy/aggressive, rap, metal, or background music (lofi, instrumental, no vocals).
+  - Open question: how to implement it. Possible routes: description embeddings (similarity to a mood text), BM25 over title, artist, channel and tags (both items in this backlog), an LLM tagging songs by mood (like LLM-boosted Discover), or mood tags set by hand.
 - Playing all keep songs
 - Artist drop: Crate suggests dropping an artist when it looks like you don't like their songs. Dropping an artist drops all of their songs that aren't keep or soft keep.
   - Suggest it when an artist reaches 10 drops before getting any keep or soft keep. A soft drop counts as half a drop.
