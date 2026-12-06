@@ -19,6 +19,10 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Could fill in wherever embeddings are used today, for songs without an embedding or when you don't want to load the 30 MB model: description picks in `fill()` (README "Sampling"), "Similar" list order `groupList` (README "List order"), and duel pairing (README "Duel").
   - Needs the text kept: the description (`item.x`) is deleted after embedding today, so tags and description would have to be stored (short) for BM25 to use them.
   - Open question: a third slider next to `gArt`/`gDesc`, or BM25 as the automatic fallback inside the description pick.
+- Think about: how to track featured artists (and other artist signals) for song counting and for recommendation. Today each song counts for one artist only: `artistKey` keeps the first artist and throws away "feat.", "ft.", "x", "&" and the like (README "Sampling"), so a song by A ft. B adds nothing to B in the Artists view (v2.22, README "Artists"), in the weekly history (`Item.w`, README "Listening history") or in a future year review.
+  - Counting, open options: (a) store all artists per song (e.g. `item.arts`, main artist first) and count a song fully for each, (b) count it fully for the main artist and as a "feature" for the others (separate column or a lighter share in the Artists view), (c) leave counting as is and only list features on the artist detail page. Also open: does Drop artist or the "Drop?" suggestion include songs where the artist is only featured (probably not), and should parsing reuse the v2.23 "by Channel ft. X" rules.
+  - Recommendation, open options: use the per-artist outcomes (keep/drop share, plays, weeks listened) as signals in `fill()` next to `gArt`/`gDesc`, use featured artists as "related artists" for Discover and LLM-boosted Discover (items above) instead of or next to the playlist search, and let BM25 similarity (item above) match on all artists, not just the first.
+  - Data: featured names come only from titles, so they need the same normalising as `artistKey`; existing songs could be re-parsed from their stored titles once, no backfill from YouTube needed.
 
 ## Done
 
