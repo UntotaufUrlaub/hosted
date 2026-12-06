@@ -6,6 +6,10 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Smart mood search: pick songs for what you feel like right now, e.g. chill, pushy/aggressive, rap, metal, or background music (lofi, instrumental, no vocals).
   - Open question: how to implement it. Possible routes: the description embeddings Crate already has (similarity to a mood text), BM25 over title, artist, channel and tags (backlog item below), an LLM tagging songs by mood (like LLM-boosted Discover), or mood tags set by hand.
 - Playing all keep songs
+- Hotness for keep songs: each keep song gets a hotness score. Skipping it (Next while it plays) makes it cooler; playing it deliberately (picking it yourself, e.g. Play now or a tap in Keeps) makes it hotter. Hot songs play more often.
+  - Where it would apply: the keep picks in Mix in keeps (v2.19, README "Mix in keeps"), which are uniform today, and "Playing all keep songs" (item above) could weight by hotness instead.
+  - Open: how fast it rises and falls, whether it cools down slowly by itself over time, and whether it should be visible (e.g. a sort or tag in Keeps).
+  - Possible extension, contextual hotness: a song can be hot in one mood or context and cold in another, e.g. hot for background music but cold for party music. Would keep one score per context and need the current context known, so it ties into the smart mood search of the playlist item (first item).
 - Artist drop suggestion as a prompt: v2.22 shows a "Drop?" tag in Library → Artists; Crate could also offer it on its own (e.g. a toast after the drop that crosses the line).
 - Year review (Spotify-style): top artists and songs of the year, plays per week or month, new artists discovered, keeps of the year. Weekly plays are recorded since v2.22 (`Item.w`, README "Listening history").
   - Open: soft keeps and soft drops still have no date, so "decisions per week" isn't possible yet; a per-week counter for them would be cheap.
