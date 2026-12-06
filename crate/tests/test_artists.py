@@ -69,6 +69,7 @@ with sync_playwright() as p:
     # detail
     pg.tap(".arow:has-text('Beta')"); pg.wait_for_timeout(200)
     check(pg.locator("#llist .row").count()==5, "Beta's detail lists its 5 songs")
+    sp=pg.locator("#llist .row .ra-art").first.inner_text(); check(sp=="Beta · Ch", f"song rows show the automatic artist next to the channel ({sp})")
     btn=pg.locator("[data-a=artdrop]"); check("(2)" in btn.inner_text(), "Drop artist button names 2 songs")
     h=btn.bounding_box()["height"]; check(h>=44, f"Drop artist button is a 44 px target ({h})")
     w=pg.evaluate("document.documentElement.scrollWidth"); check(w<=360, f"detail: no horizontal overflow at 360 px ({w})")

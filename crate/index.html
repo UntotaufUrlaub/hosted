@@ -170,7 +170,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.22 · 2026-12-06</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.23 · 2026-12-06</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -290,7 +290,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.22 · 2026-12-06</div>
+    <div class="note">Crate v2.23 · 2026-12-06</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -351,7 +351,8 @@ function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){
 /* artist: "Artist - Song" titles win over the channel name (labels, compilations), except
    - Topic channels ("Artist - Topic"): the channel is the artist, their titles are "Song - Remastered 2011" and the like
    - the part after the dash is a version tag ("Song - Live at …", "Song - Radio Edit"): the channel is the artist
-   - the channel is the first artist of a later part ("Song - Artist", "SONG | Artist x Other", "Song | by Artist ft. X")
+   - the channel is the first artist of a later part ("Song - Artist", "SONG | Artist x Other", "Song | by Artist ft. X"),
+     or follows "by" inside one ("NARUTO SONG | ITACHI by Artist ft. X", v2.23)
    - otherwise a part "by Artist" names the artist
    key: lowercase, accents and a leading "the" dropped, only the first artist (feat., ft., featuring, x, &, and, vs, with, +, comma) */
 const ART_SPLIT=/\s+[-–—|]\s+|\s+[-–—]|[-–—]\s+/,ART_SEP=/\s+(?:feat\.?|ft\.?|featuring|x|&|and|vs\.?|with|\+)\s+|\s*,\s*|\s*\((?:feat|ft)\b.*$/i,
@@ -363,7 +364,8 @@ function artistRaw(it){const ch=cleanName(it.c),topic=/-\s*Topic$/i.test(it.c||'
  if(!it.chap){const ck=artNorm(ch);
   if(ART_TAG.test(parts[1]))return ch;
   const by=x=>x.replace(/^by\s+/i,'');
-  if(ck&&artNorm(parts[0])!==ck&&parts.some(x=>artNorm(by(x))===ck))return ch;
+  const byIn=x=>{const m=x.match(/(?:^|\s)by\s+(.+)$/i);return m&&artNorm(m[1])===ck};
+  if(ck&&artNorm(parts[0])!==ck&&parts.some(x=>artNorm(by(x))===ck||byIn(x)))return ch;
   const b=parts.find(x=>/^by\s+\S/i.test(x));if(b)return by(b)}
  return parts[0]}
 /* a hand-set artist (Item.a, v2.15) beats everything; drop-log entries look it up on their item */
@@ -851,7 +853,7 @@ function simNote(list){if(ord!=='sim'||!list.length)return'';const n=list.filter
 function grouped(list,lim,rowFn,tag){const gs=groupList(list,ord);let out='',k=0;
  for(const g of gs){if(k>=lim)break;if(g.label)out+='<'+tag+' class="gh"><span>'+esc(g.label)+'</span><span>'+g.items.length+'</span></'+tag+'>';for(const it of g.items){if(k++>=lim)break;out+=rowFn(it)}}
  return out}
-const row=(it,acts)=>'<li class="row" data-id="'+esc(it.id)+'"><img loading="lazy" src="'+th(it.id,'default')+'" alt=""><div class="rt"><b>'+esc(it.t)+'</b><span class="ra-art" data-art title="Tap to set the artist">'+(it.a?'<i>'+esc(it.a)+'</i> · ':'')+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+'</small></div><div class="ra">'+acts+'</div></li>';
+const row=(it,acts)=>'<li class="row" data-id="'+esc(it.id)+'"><img loading="lazy" src="'+th(it.id,'default')+'" alt=""><div class="rt"><b>'+esc(it.t)+'</b><span class="ra-art" data-art title="Tap to set the artist">'+(it.a?'<i>'+esc(it.a)+'</i> · ':artNorm(artistName(it))!==artNorm(cleanName(it.c))?esc(artistName(it))+' · ':'')+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+'</small></div><div class="ra">'+acts+'</div></li>';
 const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+ICON[{playnow:'play',drop:'drop',hard:'hard',soft:'soft',revive:'back',unsplit:'back'}[a]]+'</button>';
 const LF={active:'Backlog',artists:'Artists',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Undecided',bad:'Unplayable',split:'Split mixes',all:'All'};
 const isNewSub=i=>i.sub&&i.status==='active'&&!i.plays;

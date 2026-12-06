@@ -184,7 +184,8 @@ with sync_playwright() as p:
           ("Song (Official Video)","Daft Punk","Daft Punk (feat. Pharrell) - Get Lucky","Label Y"),
           ("Song","DaftPunkVEVO","Daft Punk - Get Lucky","Label Y"),
           ('SAILOR MOON RAP | "MOONLIGHT DIVA" 🌙 | OPFuture x 4tune (Anime Club Song)',"OPFuture","„Tagebücher der Apothekerin“ | ANIME SONG | by OPFuture ft. Niname","OPFuture"),
-          ("OPFuture - Song","Label X","Song | by OPFuture ft. Niname","Label Y")]
+          ("OPFuture - Song","Label X","Song | by OPFuture ft. Niname","Label Y"),
+          ("NARUTO SONG | ITACHI UCHIHA by OPFuture ft. GARP","OPFuture","OPFuture - Song","Label X")]
     for t1,c1,t2,c2 in same:
         k=pg.evaluate("a=>a.map(([t,c])=>__c.artistKey({t,c}))",[[t1,c1],[t2,c2]])
         check(k[0]==k[1] and k[0], f"same artist: '{t1}' [{c1}] = '{t2}' [{c2}] → {k}")
