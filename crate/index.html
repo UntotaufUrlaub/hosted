@@ -112,6 +112,17 @@ ul.list{list-style:none;margin:0;padding:0}
 .ra button{width:40px;min-height:40px;padding:0;background:none;border:0}
 .ra .d{color:var(--drop)}.ra .h{color:var(--hard)}.ra .s{color:var(--soft)}
 .mini{height:4px;background:#3a3040;border-radius:2px;margin:4px 0 2px;overflow:hidden}.mini i{display:block;height:100%;background:var(--ink)}
+/* artists view (v2.22) */
+.arow{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;min-height:56px}
+.arow>div{flex:1;min-width:0}.arow b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arow small{display:block;font-size:12px;color:var(--mute)}
+.atag{flex:none;font-size:11px;font-weight:700;color:var(--drop);border:1px solid var(--drop);border-radius:999px;padding:2px 8px}
+.abar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#3a3040;margin:5px 0 3px}.abar i{display:block;height:100%}
+.ab-hard{background:var(--hard)}.ab-keep{background:var(--soft)}.ab-ignore{background:var(--mute)}.ab-dropped{background:var(--drop)}.ab-active{background:#5a4d63}
+.aleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin:6px 0}.aleg span{display:inline-flex;align-items:center;gap:5px}.aleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.astat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.astat div{background:#120f15;border-radius:10px;padding:8px}.astat b{display:block;font-size:20px}.astat small{font-size:12px;color:var(--mute)}
+.weeks{display:flex;align-items:flex-end;gap:3px;height:48px;margin:6px 0 2px}.weeks i{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px;opacity:.85}.weeks i.z{background:#3a3040}
+.ahead{display:flex;align-items:center;gap:8px}.ahead h3{font-size:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.dz{color:var(--drop);border-color:var(--drop)}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .box textarea{min-height:84px;resize:vertical}
 .brow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -159,7 +170,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.21 · 2026-12-04</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.22 · 2026-12-06</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -279,7 +290,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.21 · 2026-12-04</div>
+    <div class="note">Crate v2.22 · 2026-12-06</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -330,7 +341,7 @@ const ICON={
 let toastT;const undoStack=[];
 function toast(msg,canUndo){$('#tmsg').textContent=msg;$('#tundo').style.display=canUndo&&undoStack.length?'':'none';$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),3200)}
 function snap(id){undoStack.push({id,it:JSON.parse(JSON.stringify(S.items[id])),logLen:S.log.length,q:S.queue.slice(),pos:S.pos});if(undoStack.length>40)undoStack.shift()}
-function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;if(u.it)S.items[u.id]=u.it;if(u.id)leaveSet.delete(u.id);if(u.roundNo)S.roundNo=u.roundNo;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast(u.it?'Undone: '+short(u.it.t):'Undone')}
+function doUndo(){const u=undoStack.pop();if(!u)return toast('Nothing to undo');const was=cur()&&cur().id;if(u.it)S.items[u.id]=u.it;if(u.its)Object.assign(S.items,u.its);if(u.id)leaveSet.delete(u.id);if(u.roundNo)S.roundNo=u.roundNo;if(S.log.length>u.logLen)S.log.splice(0,S.log.length-u.logLen);if(u.q){S.queue=u.q;S.pos=u.pos}save();render();if(started&&!preview&&cur()&&cur().id!==was)load();toast(u.it?'Undone: '+short(u.it.t):'Undone')}
 
 /* ---------- rotation logic ---------- */
 function checkRetire(it){if(it.status==='active'&&eff(it)>=S.settings.max){
@@ -360,6 +371,30 @@ const artOv=it=>{const o=it.a!=null?it.a:S.items[it.id]&&S.items[it.id].a;return
 const autoKey=it=>artNorm(artistRaw(it))||(it.c||'').toLowerCase(),autoName=it=>artistRaw(it).split(ART_SEP)[0].trim()||it.c||'?';
 function artistKey(it){const o=artOv(it);return o?artNorm(o)||o.toLowerCase():autoKey(it)}
 function artistName(it){return artOv(it)||autoName(it)}
+/* listening history (v2.22): Item.w = {'2026-W49': n} counts real listens per ISO week (local time): counted round plays and
+   mixed-in keeps (Item.mx = mixed-in keep listens, kept apart from plays so rotation is unaffected). Previews and duels don't count. */
+const wk=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const y=d.getFullYear(),w1=new Date(y,0,4);
+ return y+'-W'+String(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)).padStart(2,'0')};
+function tally(it,t){const k=wk(t||Date.now());(it.w||(it.w={}))[k]=(it.w[k]||0)+1}
+const listens=it=>(it.plays||0)+(it.mx||0);
+/* per-artist stats; outcome per song: hard keep 1 keep, dropped 1 drop, otherwise any soft keep ½ keep, otherwise any soft drop ½ drop */
+function artistStats(){const m=new Map();for(const it of all()){if(it.status==='split')continue;const k=artistKey(it);let a=m.get(k);
+  if(!a){a={k,name:artistName(it),items:[],n:0,plays:0,hard:0,keep:0,ignore:0,dropped:0,active:0,bad:0,soft:0,sdrop:0,K:0,D:0,w:{}};m.set(k,a)}
+  a.items.push(it);a.n++;a.plays+=listens(it);a[it.status]=(a[it.status]||0)+1;a.soft+=it.soft||0;a.sdrop+=it.sdrop||0;
+  if(it.status==='hard')a.K+=1;else if(it.status==='dropped')a.D+=1;else if(it.soft>0)a.K+=.5;else if(it.sdrop>0)a.D+=.5;
+  if(it.w)for(const x in it.w)a.w[x]=(a.w[x]||0)+it.w[x]}
+ for(const a of m.values()){a.drop=artDropList(a.items);a.sug=a.D>=10&&a.D>10*a.K&&a.drop.length>0}return[...m.values()]}
+/* artist drop drops the songs without a keep or soft keep that are still undecided (backlog, Undecided) */
+const artDropList=items=>items.filter(i=>(i.status==='active'||i.status==='ignore')&&!(i.soft>0));
+let dropArm={k:'',t:0};
+function dropArtist(k){const a=artistStats().find(x=>x.k===k);if(!a||!a.drop.length)return;
+ if(dropArm.k!==k||Date.now()-dropArm.t>4000){dropArm={k,t:Date.now()};return toast('Tap again to drop '+a.drop.length+' song'+(a.drop.length>1?'s':'')+' by '+a.name)}
+ dropArm={k:'',t:0};const its={};for(const i of a.drop)its[i.id]=JSON.parse(JSON.stringify(i));
+ undoStack.push({its,logLen:S.log.length,q:S.queue.slice(),pos:S.pos});if(undoStack.length>40)undoStack.shift();
+ const c=cur(),curHit=!preview&&c&&its[c.id];
+ for(const i of a.drop){S.log.unshift({id:i.id,t:i.t,c:i.c,at:Date.now(),plays:i.plays,soft:i.soft,from:i.status,art:true});i.status='dropped';if(!(curHit&&c.id===i.id))replaceSlot(i.id)}
+ if(curHit){if(replaceSlot(c.id)){if(started)load()}else if(started)next()}
+ save();render();toast('Dropped '+a.drop.length+' song'+(a.drop.length>1?'s':'')+' by '+a.name,true)}
 function setArtist(id,v){const it=S.items[id];if(!it)return;v=(v||'').trim();
  if(!v||artNorm(v)===autoKey(it))delete it.a;else it.a=v;save();render()}
 function editArtist(el){const id=el.closest('[data-id]').dataset.id,it=S.items[id];if(!it)return;
@@ -464,17 +499,18 @@ function onState(e){const s=e.data;playing=s===1;renderPP();
 function endOnce(){if(endSeq===loadSeq)return;endSeq=loadSeq;try{player.stopVideo()}catch(e){}
  const li=loadedId&&S.items[loadedId];if(li&&li.resume){li.resume=0;save()}loadedId=null;
  if(duel){duel.side=duel.side==='a'?'b':'a';load();renderDuel();return}
- if(isMix())return mixNext();if(preview){preview=null;load();return}countIt();next()}
+ if(isMix()){countMix();return mixNext()}if(preview){preview=null;load();return}countIt();next()}
 function onErr(e){if(duel){const x=duelIt();if(x){x.status='bad';x.err=e.data}save();toast('Unplayable, skipped');return newPair()}const it=preview||cur();if(isMix()){toast('Unplayable, skipped: '+short(preview.t));return mixNext()}if(preview){toast('That video can’t be embedded');preview=null;return load()}
  if(it){it.status='bad';it.err=e.data;toast('Unplayable, skipped: '+short(it.t));if(replaceSlot(it.id)){save();return load()}}save();next()}
-function countIt(){const it=cur();if(!it||counted||preview||duel)return;counted=true;it.plays++;it.last=Date.now();checkRetire(it);save();renderPlay()}
+function countMix(){if(!isMix()||counted)return;counted=true;const it=S.items[preview.id];if(!it)return;it.mx=(it.mx||0)+1;it.last=Date.now();tally(it);save()}
+function countIt(){const it=cur();if(!it||counted||preview||duel)return;counted=true;it.plays++;it.last=Date.now();tally(it);checkRetire(it);save();renderPlay()}
 setInterval(()=>{if(!ready||!started)return;let t=0,d=0;try{t=player.getCurrentTime()||0;d=player.getDuration()||0}catch(e){}
  const li=loadedId&&S.items[loadedId],seg=!!(li&&li.s!=null),ps=player.getPlayerState?player.getPlayerState():-1,t0=seg?li.s:0,full=seg?((li.e||d)-li.s):d,E=endOf(li),dd=E?E-t0:full,rt=t-t0;
  $('#prog i').style.width=dd>0?Math.max(0,Math.min(100,rt/dd*100))+'%':'0';
  if(E&&ps===1&&t>=E-.3){endOnce();return}
  const sh=!!(li&&li===cur()&&!preview&&!duel&&!li.end&&full>0&&rt>=full*.5);if(sh!==endShow){endShow=sh;const b=$('#endb');if(b)b.hidden=!sh}
  if(li&&!seg&&!preview&&!duel&&d>0&&ps===1){if(!li.d){li.d=Math.round(d);save()}if(isLong(li)&&t>5){li.resume=t;if(Date.now()-lastSave>10000){lastSave=Date.now();save()}}}
- if(!preview&&!duel&&!counted&&ps===1&&rt>=Math.min(+S.settings.countAfter||30,dd>0?dd*.5:1e9))countIt()},1000);
+ if((!preview||isMix())&&!duel&&!counted&&ps===1&&rt>=Math.min(+S.settings.countAfter||30,dd>0?dd*.5:1e9))isMix()?countMix():countIt()},1000);
 function pause(){userPaused=true;if(ready)player.pauseVideo();if(sil)sil.pause();if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}
 function resume(){if(!started)return start();userPaused=false;if(ready)player.playVideo();if(sil&&S.settings.lockCtl)sil.play().catch(()=>{})}
 
@@ -817,13 +853,41 @@ function grouped(list,lim,rowFn,tag){const gs=groupList(list,ord);let out='',k=0
  return out}
 const row=(it,acts)=>'<li class="row" data-id="'+esc(it.id)+'"><img loading="lazy" src="'+th(it.id,'default')+'" alt=""><div class="rt"><b>'+esc(it.t)+'</b><span class="ra-art" data-art title="Tap to set the artist">'+(it.a?'<i>'+esc(it.a)+'</i> · ':'')+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+'</small></div><div class="ra">'+acts+'</div></li>';
 const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+ICON[{playnow:'play',drop:'drop',hard:'hard',soft:'soft',revive:'back',unsplit:'back'}[a]]+'</button>';
-const LF={active:'Backlog',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Undecided',bad:'Unplayable',split:'Split mixes',all:'All'};
+const LF={active:'Backlog',artists:'Artists',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Undecided',bad:'Unplayable',split:'Split mixes',all:'All'};
 const isNewSub=i=>i.sub&&i.status==='active'&&!i.plays;
-function renderLib(){renderSubs();const a=all();const cnt=k=>k==='all'?a.length:k==='new'?a.filter(isNewSub).length:k==='round'?S.queue.filter(ok).length:a.filter(i=>i.status===k).length;
+/* Artists (v2.22): Library → Artists lists every artist with listens and how their songs ended up; tap one for details, weekly listening and artist drop */
+let aSel=null,asort='plays';const ASORT={plays:'Most played',songs:'Most songs',az:'A–Z',sug:'Drop suggested'};
+const OUT=[['hard','Hard keep'],['keep','Keep suggestion'],['ignore','Undecided'],['dropped','Dropped'],['active','In backlog']];
+const abar=a=>'<div class="abar">'+OUT.map(([k])=>a[k]?'<i class="ab-'+k+'" style="width:'+(a[k]/a.n*100)+'%"></i>':'').join('')+'</div>';
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+function weekKeys(n){const out=[];let t=Date.now();for(let i=0;i<n;i++){out.unshift(wk(t));t-=7*864e5}return out}
+function renderArtists(list,q){const st=artistStats(),el=$('#llist');let a=st.find(x=>x.k===aSel);
+ if(aSel!=null&&a){$('#lord').style.display='none';const yr=String(new Date().getFullYear()),wy=Object.entries(a.w).filter(([k])=>k.startsWith(yr)).reduce((s,[,v])=>s+v,0),ks=weekKeys(12),wv=ks.map(k=>a.w[k]||0),mx=Math.max(1,...wv);
+  const items=a.items.slice().sort((x,y)=>listens(y)-listens(x)||y.added-x.added);
+  el.innerHTML='<li class="box" style="margin-top:4px"><div class="ahead"><button class="ghost" data-a="artback" aria-label="All artists" style="padding:0 10px 0 0">‹ Artists</button><h3>'+esc(a.name)+'</h3></div>'+
+   '<div class="astat"><div><b>'+a.n+'</b><small>'+(a.n===1?'song':'songs')+'</small></div><div><b>'+a.plays+'</b><small>plays</small></div><div><b>'+wy+'</b><small>plays in '+yr+'</small></div></div>'+
+   abar(a)+'<div class="aleg">'+OUT.map(([k,l])=>a[k]?'<span><i class="ab-'+k+'"></i>'+a[k]+' '+l+'</span>':'').join('')+'</div>'+
+   '<div class="aleg"><span>'+pl(a.soft,'soft keep')+'</span><span>'+pl(a.sdrop,'soft drop')+'</span></div>'+
+   '<div class="note" style="margin-top:10px">Plays per week, last 12 weeks</div><div class="weeks" aria-label="Plays per week">'+wv.map((v,i)=>'<i class="'+(v?'':'z')+'" style="height:'+(v/mx*100)+'%" title="'+ks[i]+': '+v+'"></i>').join('')+'</div>'+
+   '<div class="note">Weekly plays are recorded since v2.22 (Dec 2026), including mixed-in keeps.</div>'+
+   (a.sug?'<div class="note" style="margin-top:10px;color:var(--drop)">Crate suggests dropping this artist: '+a.D+' drops against '+a.K+' keeps.</div>':'')+
+   '<div class="brow"><button class="dz" data-a="artdrop" data-ak="'+esc(a.k)+'"'+(a.drop.length?'':' disabled')+'>'+ICON.drop+'Drop artist'+(a.drop.length?' ('+a.drop.length+')':'')+'</button></div>'+
+   '<div class="note" style="margin-top:6px">'+(a.drop.length?'Drops their songs in the backlog and Undecided that have no soft keep. Keeps and soft-kept songs stay. Undoable.':'Nothing to drop: every song is kept, soft-kept or already dropped.')+'</div></li>'+
+   items.map(i=>row(i,libActs(i))).join('');return}
+ aSel=null;
+ let L=st;if(q)L=L.filter(x=>x.name.toLowerCase().includes(q));if(asort==='sug')L=L.filter(x=>x.sug);
+ L.sort(asort==='az'?(x,y)=>x.name.localeCompare(y.name):asort==='songs'?(x,y)=>y.n-x.n||y.plays-x.plays:(x,y)=>y.plays-x.plays||y.n-x.n);
+ const e=$('#lord');e.style.display='';e.innerHTML=Object.keys(ASORT).map(k=>'<button data-asort="'+k+'" class="'+(asort===k?'on':'')+'">'+ASORT[k]+(k==='sug'?' '+st.filter(x=>x.sug).length:'')+'</button>').join('');
+ el.innerHTML=L.slice(0,lmax).map(x=>'<li><button class="arow" data-a="artopen" data-ak="'+esc(x.k)+'"><div><b>'+esc(x.name)+'</b><small>'+pl(x.n,'song')+' · '+pl(x.plays,'play')+'</small>'+abar(x)+'<small>'+OUT.filter(([k])=>x[k]).map(([k,l])=>x[k]+' '+l.toLowerCase()).join(' · ')+'</small></div>'+(x.sug?'<span class="atag">Drop?</span>':'')+'</button></li>').join('')+
+  (L.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(L.length-lmax)+')</button></li>':'')||'<li class="empty"><b>No artists</b>'+(asort==='sug'?'No artist meets the drop rule (10 drops, more than 10 per keep).':'Nothing matches.')+'</li>'}
+/* bring the chip row under the sticky header, so an opened artist starts at the top of the screen */
+const artTop=()=>{const c=$('#lchips'),h=document.querySelector('header');window.scrollTo(0,c.getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-4)};
+const libActs=i=>i.status==='split'?B('unsplit','','Undo split'):i.status==='active'?B('playnow','','Play now')+B('hard','h','Hard keep')+B('drop','d','Drop'):i.status==='hard'?B('revive','','Back to rotation'):i.status==='dropped'?B('revive','','Restore'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
+function renderLib(){renderSubs();const a=all();const cnt=k=>k==='artists'?new Set(a.filter(i=>i.status!=='split').map(artistKey)).size:k==='all'?a.length:k==='new'?a.filter(isNewSub).length:k==='round'?S.queue.filter(ok).length:a.filter(i=>i.status===k).length;
  $('#lchips').innerHTML=Object.keys(LF).map(k=>'<button data-lf="'+k+'" class="'+(lf===k?'on':'')+'">'+LF[k]+' '+cnt(k)+'</button>').join('');
- const q=$('#lq').value.trim().toLowerCase();let list=lf==='all'?a:lf==='new'?a.filter(isNewSub):lf==='round'?S.queue.filter(ok).map(id=>S.items[id]):a.filter(i=>i.status===lf);
+ const q=$('#lq').value.trim().toLowerCase();$('#lq').placeholder=lf==='artists'?'Search artist':'Search title or channel';if(lf==='artists')return renderArtists(a,q);let list=lf==='all'?a:lf==='new'?a.filter(isNewSub):lf==='round'?S.queue.filter(ok).map(id=>S.items[id]):a.filter(i=>i.status===lf);
  if(q)list=list.filter(i=>(i.t+' '+i.c).toLowerCase().includes(q));if(lf!=='round')list.sort((x,y)=>y.added-x.added);
- const acts=i=>i.status==='split'?B('unsplit','','Undo split'):i.status==='active'?B('playnow','','Play now')+B('hard','h','Hard keep')+B('drop','d','Drop'):i.status==='hard'?B('revive','','Back to rotation'):i.status==='dropped'?B('revive','','Restore'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
+ const acts=libActs;
  ordChips('#lord',lf==='round');$('#llist').innerHTML=(lf==='round'?list.slice(0,lmax).map(i=>row(i,acts(i))).join(''):simNote(list)+grouped(list,lmax,i=>row(i,acts(i)),'li'))+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
 const KF={hard:'Hard keeps',keep:'Keep suggestions',ignore:'Undecided'};
 function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(k=>'<button data-kf="'+k+'" class="'+(kf===k?'on':'')+'">'+KF[k]+' '+a.filter(i=>i.status===k).length+'</button>').join('');
@@ -852,7 +916,8 @@ function render(){renderPlay();if(view==='duel')renderDuel();if(view==='lib')ren
 document.addEventListener('click',async e=>{const ae=e.target.closest('[data-art]');if(ae)return editArtist(ae);const t=e.target.closest('button,[data-lf],[data-kf],[data-ds],[data-dm]');if(!t)return;
  if(t.dataset.ord){ord=t.dataset.ord;try{localStorage.setItem('crate.ord',ord)}catch(e){}lmax=150;return render()}
  if(t.dataset.v)return show(t.dataset.v);
- if(t.dataset.lf){lf=t.dataset.lf;lmax=150;return renderLib()}
+ if(t.dataset.lf){lf=t.dataset.lf;aSel=null;lmax=150;return renderLib()}
+ if(t.dataset.asort){asort=t.dataset.asort;lmax=150;return renderLib()}
  if(t.dataset.kf){kf=t.dataset.kf;return renderKeeps()}
  if(t.dataset.ds){const k=t.dataset.ds;dsel.src.has(k)?dsel.src.delete(k):dsel.src.add(k);return renderDisc()}
  if(t.dataset.dm){dsel.mode=t.dataset.dm;return renderDisc()}
@@ -871,6 +936,9 @@ document.addEventListener('click',async e=>{const ae=e.target.closest('[data-art
  if(a==='endhere'){const it=cur();if(!it||!ready||loadedId!==it.id)return;let t=0;try{t=player.getCurrentTime()||0}catch(e){}if(t<=(it.s||0)+5)return;snap(it.id);it.end=Math.floor(t);save();toast('Ends at '+fmtT(it.end-(it.s||0))+' from now on',true);return endOnce()}
  if(a==='endclr'){const it=cur();if(!it)return;snap(it.id);delete it.end;save();renderPlay();return toast('End time removed',true)}
  if(a==='more'){lmax+=300;return renderLib()}
+ if(a==='artopen'){aSel=t.dataset.ak;renderLib();return artTop()}
+ if(a==='artback'){aSel=null;renderLib();return artTop()}
+ if(a==='artdrop')return dropArtist(t.dataset.ak);
  if(a==='embnow'){t.disabled=true;t.textContent='Computing… (first time downloads ~30 MB)';return embedAll(true).then(render)}
  if(a==='restore')return restoreDrop(+t.dataset.i);
  if(a==='pv')return preview_(id);
@@ -945,7 +1013,7 @@ if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 /* test hook, only with ?test in the address */
-if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,checkSub,preview:()=>preview,mixDue,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,wk,artistStats,dropArtist,checkSub,preview:()=>preview,mixDue,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
 }
 </script>
 </body>

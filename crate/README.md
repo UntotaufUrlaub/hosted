@@ -98,6 +98,17 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
   - `views` / `random`: scan up to 1,000 uploads, read view counts (videos.list, 1 unit/50), filter **before** sorting
 - Filters: Backlog, New from subscriptions (sub songs never played), This round, Keep suggestions, Undecided, Unplayable, Split mixes, All.
 
+### Artists (Library → Artists, v2.22)
+- A chip in Library's filter row lists every artist (`artistKey`, shown as `artistName`; split originals left out, their parts count). Each row: songs, plays, a bar of how the songs ended up (hard keep, keep suggestion, undecided, dropped, in backlog) and the counts. Order chips: **Most played** (default), **Most songs**, **A–Z**, **Drop suggested** (filter). The search box searches artist names here. In memory only (`aSel`, `asort`).
+- **Plays** here = `plays` + `mx` (mixed-in keep listens), so keeps you hear in Mix in keeps count for their artist.
+- Tap an artist: songs / plays / plays this year, the outcome bar with a legend, soft keep and soft drop totals, a bar chart of plays per ISO week for the last 12 weeks, **Drop artist**, and their songs (most played first) with the usual Library buttons.
+- **Drop artist** (two taps within 4 s): drops every song of that artist with status `active` or `ignore` and no soft keep. Hard keeps, keep suggestions and soft-kept songs stay. Each drop is logged with `art: true`; songs in the round are replaced (the playing one moves on). One Undo restores them all.
+- **Drop suggestion** ("Drop?" tag): each song scores hard keep = 1 keep, dropped = 1 drop, otherwise a soft keep = ½ keep, otherwise a soft drop = ½ drop. Suggested when drops ≥ 10 **and** drops > 10 × keeps (covers both backlog rules: 10 drops with no keep, and a ratio worse than 1 : 10), and something is left to drop. Crate doesn't pop up the suggestion on its own.
+
+### Listening history (v2.22)
+- Every real listen is added to `Item.w`, a map of ISO week (local time, `wk()`, e.g. `'2026-W49'`) → count, via `tally()`: counted round plays (`countIt()`) and mixed-in keeps (`countMix()`, same threshold: `countAfter` or half the length, or the end). Mixed-in listens also go to `Item.mx`; `plays` stays untouched, so rotation is unaffected. Previews and duel plays aren't recorded.
+- Meant for a later year review. It can't be backfilled: nothing before v2.22 has a date. Restoring a dropped song (or Back to rotation) resets `plays` but keeps `w` and `mx`. It's part of the state, so it's in backups.
+
 ### Subscriptions (Library → Subscriptions)
 - Kinds: `channel` (paste link → Subscribe), `playlist`, `artist` (official releases via the artist's "<Name> - Topic" channel; falls back to `search` if there's none or its uploads list isn't readable), `search` (filtered).
 - On subscribing, only **future** uploads are added, unless "also add what's already there" is ticked (backfill).
@@ -138,7 +149,7 @@ S = {
               quota:{day, used} },             // quota day = Pacific time (YouTube's reset)
   items: { [id]: Item },
   queue: [id…], pos: 0, roundNo: 1, mo /*optional: roundNo of a pass reordered by hand*/,
-  log:  [{id, t, c, at, plays, soft, sdrop?, from, auto?, restored?}],   // newest first
+  log:  [{id, t, c, at, plays, soft, sdrop?, from, auto?, art? /*artist drop*/, restored?}],   // newest first
   subs: [{id, kind:'channel'|'playlist'|'artist'|'search', q, cid?, name, created, since,
           lastCheck, added, last, err?, retryAt?, paused?, top?}]
 }
@@ -147,12 +158,13 @@ Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft,
          src: 'link'|'sub'|'discover'|'split', last?, keptAt?, retiredAt?, err?, resume?, sub?,
          x? /*text to embed*/, s?, e?, chap?, part?, parts? /*split parts*/,
          pn? /*roundNo of the pass it was added with Play now*/, a? /*artist set by hand*/,
-         end? /*hand-set end time in video seconds, v2.18*/ }
+         end? /*hand-set end time in video seconds, v2.18*/,
+         w? /*listens per ISO week {'2026-W49': n}, v2.22*/, mx? /*mixed-in keep listens, v2.22*/ }
 ```
 Split part ids are `VIDEOID@start`; `vidOf(id)`, `th(id)` and `yurl(id)` handle them (the link gets `&t=…s`).
 
 ## 5. Code map (`index.html`, one `<script>` block wrapped in `{ }`)
-In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, `artistPick`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`, `moveSlot`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, strip drag to reorder, boot.
+In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, listening history and artist stats (`wk`, `tally`, `artistStats`, `dropArtist`), `artistPick`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`, `moveSlot`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `countMix`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, strip drag to reorder, boot.
 
 - The YouTube IFrame API is loaded only on the first "Start listening" (privacy: nothing goes to Google before that). No Google Fonts (system fonts).
 - `?test` in the URL exposes `window.__c` (state accessors and a few functions) for the tests.
@@ -180,6 +192,7 @@ python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-d
 python3 crate/tests/test_keepmix.py    # mix in keeps: off by default, each slider step's ratio, not counted, greyed decisions, golden frame, drop, Previous, 360 px settings
 python3 crate/tests/test_endtime.py    # song end time: chip in the second half, End song here, Undo, Ends at / clear, split parts, 360 px layout
 python3 crate/tests/test_subtop.py     # playlist 'only the first N': off by default, top N minus existing, climbers, clear/0, reload, 360 px
+python3 crate/tests/test_artists.py    # Artists view: ISO weeks, stats, drop suggestion, list/detail at 360 px, artist drop + undo (also on the playing round), weekly plays incl. mixed-in keeps
 python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
 ```
 Both serve the repository on localhost, block all external traffic, and replace YouTube with a fake player (`window.__yt`, with `__speed` for fast-forward and `__yt.end()`) and a mocked Data API.
