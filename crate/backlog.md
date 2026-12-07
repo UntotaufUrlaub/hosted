@@ -7,11 +7,9 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Open question: how to implement it. Possible routes: the description embeddings Crate already has (similarity to a mood text), BM25 over title, artist, channel and tags (backlog item below), an LLM tagging songs by mood (like LLM-boosted Discover), or mood tags set by hand.
 - Playing all keep songs
 - Hotness for keep songs: each keep song gets a hotness score. Skipping it (Next while it plays) makes it cooler; playing it deliberately (picking it yourself, e.g. Play now or a tap in Keeps) makes it hotter. Hot songs play more often.
-  - Where it would apply: the keep picks in Mix in keeps (v2.19, README "Mix in keeps"), which are uniform today, and "Playing all keep songs" (item above) could weight by hotness instead.
+  - Where it would apply: the keep picks in Mix in keeps (v2.19, README "Mix in keeps"), weighted by status since v2.26 (hard keep 1, keep suggestion 0.1); hotness could multiply that base weight, and "Playing all keep songs" (item above) could weight by hotness instead.
   - Open: how fast it rises and falls, whether it cools down slowly by itself over time, and whether it should be visible (e.g. a sort or tag in Keeps).
   - Possible extension, contextual hotness: a song can be hot in one mood or context and cold in another, e.g. hot for background music but cold for party music. Would keep one score per context and need the current context known, so it ties into the smart mood search of the playlist item (first item).
-- Weight keep suggestions down in Mix in keeps: the mixed-in picks (v2.19, README "Mix in keeps") draw uniformly from Hard keeps and Keep suggestions today. A keep suggestion should come up less often than a hard keep: each one gets a tenth of the weight a hard keep gets (hard keep 1, keep suggestion 0.1, per song).
-  - Related: hotness for keep songs (item above) would also weight these picks; the two could multiply (base weight by status times hotness).
 - Artist drop suggestion as a prompt: v2.22 shows a "Drop?" tag in Library → Artists; Crate could also offer it on its own (e.g. a toast after the drop that crosses the line).
 - Year review (Spotify-style): top artists and songs of the year, plays per week or month, new artists discovered, keeps of the year. Weekly plays are recorded since v2.22 (`Item.w`, README "Listening history").
   - Open: soft keeps and soft drops still have no date, so "decisions per week" isn't possible yet; a per-week counter for them would be cheap.
@@ -35,6 +33,7 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
 
 ## Done
 
+- v2.26: Keep suggestions weighted down in Mix in keeps (hard keep 1, keep suggestion 0.1 per song)
 - v2.22: Artists view in Library (stats per artist, artist drop with a suggestion tag) and weekly listening history
 - v2.19: Mixed play for keep and the current rotating short list (Settings → Mix in keeps)
 - v2.18: Song end time to skip video outros ("End song here" on the play card)

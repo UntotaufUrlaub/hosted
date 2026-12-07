@@ -74,6 +74,10 @@ with sync_playwright() as p:
         if pv(): k+=1; nxt()
     check(k==3, f"'1 per 4 songs': 3 keeps in 12 round songs ({k})")
     # 1 per round at a random spot
+    setmix(0)
+    for _ in range(10):
+        if S()["pos"]==0 and not pv(): break
+        nxt()
     setmix(1); k=0; rounds=set()
     for _ in range(9):
         nxt()
@@ -112,11 +116,20 @@ with sync_playwright() as p:
     check(pv() is None or pv()["id"]!=x["id"], "and moves on")
     pg.tap("#undo"); pg.wait_for_timeout(200)
     # previous goes back to the round song before the run
-    while pv(): nxt()
-    r0=S()["queue"][S()["pos"]]; nxt(); check(pv() is not None, "in a keep run")
+    # (a run right after a new round started has no round song before it, so start one mid-round)
+    for _ in range(20):
+        while pv(): nxt()
+        r0=S()["queue"][S()["pos"]]; nxt()
+        if S()["pos"]>0: break
+    check(pv() is not None, "in a keep run")
     pg.tap("#prev"); pg.wait_for_timeout(200)
     check(pv() is None and S()["queue"][S()["pos"]]==r0 and calls()[-1]["videoId"]==r0, "Previous leaves the run and goes back to the round song before it")
     check("kept" not in (pg.get_attribute("#card","class") or ""), "no golden frame on round songs")
+    # weighting (v2.26): hard keep 1, keep suggestion 0.1 per song -> 4 hard + 2 suggestions: suggestions ~ 0.2/4.2 = 4.8 %
+    r=pg.evaluate("""()=>{const out={keep:0,hard:0,rep:0};let last=null;for(let n=0;n<4200;n++){const it=__c.pickKeep();out[it.status]++;if(it.id===last)out.rep++;last=it.id}return out}""")
+    share=r["keep"]/4200
+    check(0.035<share<0.062, f"keep suggestions come up a tenth as often as hard keeps per song ({share:.3f}, ideal 0.048)")
+    check(r["rep"]==0, f"no keep plays twice in a row ({r['rep']})")
     # settings slider
     pg.tap("#gear")
     pg.wait_for_timeout(300)

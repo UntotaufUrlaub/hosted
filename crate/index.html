@@ -170,7 +170,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.25 · 2026-12-06</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.26 · 2026-12-07</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -290,7 +290,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.25 · 2026-12-06</div>
+    <div class="note">Crate v2.26 · 2026-12-07</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -450,9 +450,18 @@ function moveSlot(a,b){const n=S.queue.length;if(a===b||!(a>=0&&a<n&&b>=0&&b<n))
 const KMIX=[0,0,1/4,1/3,1/2,1,2,3,5,10],KMIXT=['Off','1 per round','1 per 4 songs','1 per 3 songs','1 per 2 songs','Every second song','2 after each song','3 after each song','5 after each song','10 after each song'];
 let mixC=0,mixR=null;const mixRecent=[];
 const keepPool=()=>all().filter(i=>i.status==='hard'||i.status==='keep');
-/* a random keep, avoiding the ones heard most recently (the last half of the pool) */
-function pickKeep(){const pool=keepPool();if(!pool.length)return null;const avoid=new Set(mixRecent.slice(-Math.floor(pool.length/2)));
- const c=pool.filter(i=>!avoid.has(i.id)),src=c.length?c:pool,it=src[Math.floor(Math.random()*src.length)];mixRecent.push(it.id);if(mixRecent.length>500)mixRecent.shift();return it}
+/* a random keep, weighted by status (v2.26: hard keep 1, keep suggestion 0.1 per song). Every pick hands each keep credit
+   = its share of the pool's weight; the pick is drawn by credit among keeps with credit left that aren't in the most recent
+   half of the pool, then costs 1. So over time each keep plays in proportion to its weight (avoiding recent ones doesn't
+   shift the ratio) and never twice in a row while there's another. Credit lives in memory only, capped at 2. */
+const MIXW={hard:1,keep:0.1},mixW=i=>MIXW[i.status]||0,mixCr=new Map();
+function pickKeep(){const pool=keepPool();if(!pool.length)return null;const W=pool.reduce((a,i)=>a+mixW(i),0)||1,cr=i=>mixCr.get(i.id)||0;
+ for(const i of pool)mixCr.set(i.id,Math.min(2,cr(i)+mixW(i)/W));
+ const recent=new Set(mixRecent.slice(-Math.floor(pool.length/2))),last=mixRecent[mixRecent.length-1],nl=a=>a.filter(i=>i.id!==last),
+  pos=pool.filter(i=>cr(i)>0),fresh=pos.filter(i=>!recent.has(i.id)),c=[fresh,nl(pos),nl(pool),pool].find(a=>a.length);
+ let r=Math.random()*c.reduce((a,i)=>a+Math.max(cr(i),1e-9),0),it=c[c.length-1];
+ for(const i of c){r-=Math.max(cr(i),1e-9);if(r<0){it=i;break}}
+ mixCr.set(it.id,cr(it)-1);mixRecent.push(it.id);if(mixRecent.length>500)mixRecent.shift();return it}
 /* how many keeps play after leaving the round song at slot i0 of pass r0 */
 function mixDue(i0,r0){const lv=+S.settings.keepMix||0;if(!lv||!KMIX[lv]&&lv!==1)return 0;
  if(lv===1){if(!mixR||mixR.r!==r0)mixR={r:r0,at:Math.floor(Math.random()*Math.max(1,S.queue.length)),done:false};if(!mixR.done&&i0>=mixR.at){mixR.done=true;return 1}return 0}
@@ -495,7 +504,9 @@ function next(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderD
  else if(!preview&&cur()&&leaveSet.has(cur().id)){leaveSet.delete(cur().id);replaceSlot(cur().id,true)}
  preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
  if(p<0){newRound(false);p=S.queue.findIndex(ok)}S.pos=Math.max(p,0);if(fromRound&&started)mixStart(mixDue(i0,r0));save();load()}
-function prev(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}if(isMix())preview=null;else if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}if(ready)player.seekTo(0,true)}
+function prev(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}const wasMix=isMix();if(wasMix)preview=null;else if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}
+ /* a keep run right after a new round started has no round song before it: play the round's first song (v2.26; it kept playing the keep) */
+ if(wasMix)return load();if(ready)player.seekTo(0,true)}
 function onState(e){const s=e.data;playing=s===1;renderPP();
  if(s===1&&navigator.mediaSession)navigator.mediaSession.playbackState='playing';
  if(s===2&&document.hidden&&S.settings.keepAlive&&!userPaused&&!announcing)setTimeout(()=>{if(!userPaused&&player.getPlayerState()===2)player.playVideo()},400);
@@ -1021,7 +1032,7 @@ if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 /* test hook, only with ?test in the address */
-if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,wk,artistStats,dropArtist,checkSub,preview:()=>preview,mixDue,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,wk,artistStats,dropArtist,checkSub,preview:()=>preview,mixDue,pickKeep,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
 }
 </script>
 </body>
