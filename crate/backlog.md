@@ -18,7 +18,9 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
 - Local files for keep songs: link a keep song to a local audio file (bought digitally, an EP, a ripped CD) so Crate plays that file instead of loading YouTube.
   - Linking a file to a keep entry by hand is a must, because CD rips will often have slightly different names.
   - Nice to have: register music folders and let Crate scan them now and then for exact name matches.
-  - Crate is browser-only, so it can only reach files you grant it: a folder picked via the File System Access API (support on Android Brave needs checking) or files picked each time. Related to the playlist item above.
+  - Crate is browser-only, so it can only reach files you grant it. Related to the playlist item above.
+  - Done in v2.27: Keeps → Local registers folders and lists their audio files (README "Local music folders"). Brave disables the File System Access API by default, also on Android, so without `brave://flags/#file-system-access-api` Crate only keeps the file list (picked via `webkitdirectory`) and can't open the files later without a new pick.
+  - Left: link a file to a keep entry by hand (store the folder id and relative path on the item, e.g. `Item.loc`), automatic exact-name matching against keeps, and playing the file in an `<audio>` element instead of YouTube (round, Mix in keeps, lock-screen controls). Playing later needs the stored folder handle, so on Brave it needs the flag; otherwise the file has to be picked again each session.
 - BM25 song similarity: a cheap text distance as a middle option between plain artist matching (`artistKey`) and description embeddings. Score songs against each other with BM25 over title, artist, channel and tags (maybe the description start), all computed in plain JS: no model download, no worker, instant on the phone.
   - Could fill in wherever embeddings are used today, for songs without an embedding or when you don't want to load the 30 MB model: description picks in `fill()` (README "Sampling"), "Similar" list order `groupList` (README "List order"), and duel pairing (README "Duel").
   - Needs the text kept: the description (`item.x`) is deleted after embedding today, so tags and description would have to be stored (short) for BM25 to use them.
@@ -33,6 +35,7 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
 
 ## Done
 
+- v2.27: Local tab in Keeps: register music folders and list their audio files (first step of local files for keep songs)
 - v2.26: Keep suggestions weighted down in Mix in keeps (hard keep 1, keep suggestion 0.1 per song)
 - v2.22: Artists view in Library (stats per artist, artist drop with a suggestion tag) and weekly listening history
 - v2.19: Mixed play for keep and the current rotating short list (Settings → Mix in keeps)

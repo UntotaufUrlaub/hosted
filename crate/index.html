@@ -170,7 +170,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.26 · 2026-12-07</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.27 · 2026-12-07</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -226,6 +226,7 @@ label.ck input{width:20px;height:20px;flex:none}
   <div id="kexp" class="brow"></div>
   <div class="chips ord" id="kord"></div>
   <ul class="list" id="klist"></ul>
+  <input type="file" id="locIn" webkitdirectory multiple accept="audio/*" hidden>
 </section>
 
 <section class="view" id="v-disc">
@@ -290,7 +291,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.26 · 2026-12-07</div>
+    <div class="note">Crate v2.27 · 2026-12-07</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -703,10 +704,43 @@ function exportKeeps(kind){const list=all().filter(i=>i.status===kind).sort((a,b
 /* ---------- description embeddings (on demand, in a worker that shuts down when done) ---------- */
 const EMB={map:new Map(),loaded:false,busy:false};
 let dbp=null;
-function db(){return dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('crate',1);r.onupgradeneeded=()=>r.result.createObjectStore('emb');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+function db(){return dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('crate',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('emb'))d.createObjectStore('emb');if(!d.objectStoreNames.contains('dirs'))d.createObjectStore('dirs',{keyPath:'id'})};r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();dbp=null};res(r.result)};r.onerror=()=>rej(r.error)}))}
 async function idbAll(){const d=await db();return new Promise((res,rej)=>{const out=new Map(),c=d.transaction('emb').objectStore('emb').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out.set(cur.key,cur.value);cur.continue()}else res(out)};c.onerror=()=>rej(c.error)})}
 async function idbPut(ents){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('emb','readwrite'),s=t.objectStore('emb');for(const[k,v]of ents)s.put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function idbClear(){const d=await db();return new Promise(res=>{const t=d.transaction('emb','readwrite');t.objectStore('emb').clear();t.oncomplete=res})}
+/* ---------- local music folders (Keeps → Local, v2.27) ----------
+   IndexedDB store 'dirs': {id, name, kind:'handle'|'pick', handle? (FileSystemDirectoryHandle), files:[relative paths], added, scanned}.
+   'handle' = picked with showDirectoryPicker (Chrome; Brave only with brave://flags/#file-system-access-api), rescannable later.
+   'pick' = picked with <input webkitdirectory> (or plain files where the phone ignores that): only the file list is kept. */
+const AUDIO=/\.(mp3|m4a|m4b|aac|flac|ogg|oga|opus|wav|wma|weba|webm|mka|aiff?|alac|ape|wv|mp2|amr|3gp)$/i;
+const isAudio=(n,t)=>AUDIO.test(n)||/^audio\//.test(t||'');
+const LOC={dirs:null,sel:null,busy:null,max:300,repick:null};let locArm={id:'',t:0};
+const hasDirPicker=()=>typeof window.showDirectoryPicker==='function';
+async function idbReq(mode,f){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('dirs',mode),r=f(t.objectStore('dirs'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+async function loadDirs(){if(!LOC.dirs){try{LOC.dirs=(await idbReq('readonly',s=>s.getAll()))||[]}catch(e){LOC.dirs=[]}LOC.dirs.sort((a,b)=>a.added-b.added)}return LOC.dirs}
+async function dirSave(x){const L=await loadDirs();if(!L.includes(x))L.push(x);try{await idbReq('readwrite',s=>s.put(x))}catch(e){toast('Couldn’t store the folder: '+e.message)}}
+async function scanHandle(h,path,out){for await(const[n,e]of h.entries()){if(e.kind==='directory')await scanHandle(e,path+n+'/',out);else if(isAudio(n))out.push(path+n)}return out}
+const pathSort=L=>L.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
+async function scanDir(x){LOC.busy=x.id;renderKeeps();try{x.files=pathSort(await scanHandle(x.handle,'',[]));x.scanned=Date.now();await dirSave(x);toast(x.name+': '+pl(x.files.length,'audio file'))}
+ catch(e){toast(e.name==='NotFoundError'?x.name+' is gone from the phone. Remove it or add it again.':'Couldn’t read '+x.name+': '+e.message)}LOC.busy=null;renderKeeps()}
+async function addFolder(){if(!hasDirPicker()){LOC.repick=null;return $('#locIn').click()}
+ let h;try{h=await window.showDirectoryPicker({id:'crate-music',mode:'read'})}catch(e){if(e.name!=='AbortError')toast('Couldn’t open the folder picker: '+e.message);return}
+ const L=await loadDirs();for(const d of L)if(d.handle){let same=false;try{same=await d.handle.isSameEntry(h)}catch(e){}if(same){toast(d.name+' is already registered. Rescanning it.');LOC.sel=d.id;return scanDir(d)}}
+ const x={id:'d'+Date.now().toString(36),name:h.name,kind:'handle',handle:h,files:[],added:Date.now()};LOC.sel=x.id;return scanDir(x)}
+async function rescanDir(id){const x=(await loadDirs()).find(d=>d.id===id);if(!x)return;
+ if(x.kind!=='handle'){LOC.repick=id;return $('#locIn').click()}
+ try{let p=await x.handle.queryPermission({mode:'read'});if(p!=='granted')p=await x.handle.requestPermission({mode:'read'});if(p!=='granted')return toast('Crate needs read access to '+x.name+' to rescan it')}catch(e){return toast('Couldn’t ask for access: '+e.message)}
+ return scanDir(x)}
+async function onLocPick(inp){const fs=[...inp.files];inp.value='';if(!fs.length)return;const au=fs.filter(f=>isAudio(f.name,f.type));
+ if(!au.length)return toast('No audio files in what you picked');
+ const rel=au.every(f=>f.webkitRelativePath&&f.webkitRelativePath.includes('/')),tops=new Set(rel?au.map(f=>f.webkitRelativePath.split('/')[0]):[]);
+ const name=tops.size===1?[...tops][0]:'Picked files',files=pathSort(au.map(f=>rel?(tops.size===1?f.webkitRelativePath.slice(name.length+1):f.webkitRelativePath):f.name));
+ const L=await loadDirs();let x=LOC.repick&&L.find(d=>d.id===LOC.repick)||L.find(d=>d.kind==='pick'&&d.name===name&&name!=='Picked files');LOC.repick=null;
+ if(!x)x={id:'d'+Date.now().toString(36),name,kind:'pick',added:Date.now()};else if(x.name==='Picked files'&&name!=='Picked files')x.name=name;
+ x.files=files;x.scanned=Date.now();await dirSave(x);LOC.sel=x.id;toast(x.name+': '+pl(files.length,'audio file'));renderKeeps()}
+async function removeDir(id){const L=await loadDirs(),x=L.find(d=>d.id===id);if(!x)return;
+ if(!(locArm.id===id&&Date.now()-locArm.t<4000)){locArm={id,t:Date.now()};return toast('Tap ✕ again to remove '+x.name+' from Crate (nothing is deleted on the phone)')}
+ locArm={id:'',t:0};try{await idbReq('readwrite',s=>s.delete(id))}catch(e){}L.splice(L.indexOf(x),1);if(LOC.sel===id)LOC.sel=null;toast('Removed '+x.name+'. The files on the phone are untouched.');renderKeeps()}
 async function loadEmbs(){if(EMB.loaded)return;try{EMB.map=await idbAll()}catch(e){EMB.map=new Map()}EMB.loaded=true}
 const textOf=it=>it.x||((it.t||'')+'. '+(it.c||''));
 function embSummary(){const live=all().filter(i=>i.status!=='dropped');return 'Description embeddings: '+live.filter(i=>EMB.map.has(i.id)).length+' of '+live.length+' songs. The model isn’t loaded right now.'}
@@ -908,7 +942,9 @@ function renderLib(){renderSubs();const a=all();const cnt=k=>k==='artists'?new S
  const acts=libActs;
  ordChips('#lord',lf==='round');$('#llist').innerHTML=(lf==='round'?list.slice(0,lmax).map(i=>row(i,acts(i))).join(''):simNote(list)+grouped(list,lmax,i=>row(i,acts(i)),'li'))+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
 const KF={hard:'Hard keeps',keep:'Keep suggestions',ignore:'Undecided'};
-function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(k=>'<button data-kf="'+k+'" class="'+(kf===k?'on':'')+'">'+KF[k]+' '+a.filter(i=>i.status===k).length+'</button>').join('');
+function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(k=>'<button data-kf="'+k+'" class="'+(kf===k?'on':'')+'">'+KF[k]+' '+a.filter(i=>i.status===k).length+'</button>').join('')+'<button data-kf="local" class="'+(kf==='local'?'on':'')+'">Local'+(LOC.dirs?' '+LOC.dirs.length:'')+'</button>';
+ if(!LOC.dirs){loadDirs().then(()=>{if(view==='keeps')renderKeeps()});if(kf==='local')return}
+ if(kf==='local')return renderLocal();
  const list=exportKeeps(kf);
  let ex='';if(list.length){ex='<button data-a="copy">Copy links</button><button data-a="csv">CSV</button><button data-a="json">JSON</button>';
   for(let i=0;i<list.length;i+=50)ex+='<a class="pl" href="https://www.youtube.com/watch_videos?video_ids='+[...new Set(list.slice(i,i+50).map(x=>vidOf(x.id)))].map(encodeURIComponent).join(',')+'" target="_blank" rel="noopener"><button tabindex="-1" style="width:100%">'+ICON.out+'Open '+(list.length>50?(i+1)+'–'+Math.min(i+50,list.length):'all')+' on YouTube</button></a>'}
@@ -916,6 +952,16 @@ function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(
  $('#kexp').innerHTML=ex;
  const acts=i=>kf==='hard'?'<a href="'+yurl(i.id)+'" target="_blank" rel="noopener" aria-label="Open on YouTube"><button tabindex="-1" class="ghost" style="width:40px;padding:0">'+ICON.out+'</button></a>'+B('revive','','Back to rotation'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
  ordChips('#kord',!list.length);$('#klist').innerHTML=(list.length?simNote(list)+grouped(list,1e9,i=>row(i,acts(i)),'li'):'')||'<li class="empty"><b>Empty</b>'+(kf==='hard'?'Swipe a song up to hard keep it.':'Songs land here after '+S.settings.max+' plays.')+'</li>'}
+function renderLocal(){const L=LOC.dirs||[],x=L.find(d=>d.id===LOC.sel);
+ $('#kexp').innerHTML='<button class="pri" data-a="locadd" style="flex-basis:100%"'+(LOC.busy?' disabled':'')+'>'+ICON.plus+'Add music folder</button>'+
+  '<div class="note" style="flex-basis:100%">'+(hasDirPicker()?'Crate remembers the folder and can rescan it later. It only reads, nothing is changed on the phone.':'This browser can’t keep access to a folder, so Crate saves the list of audio files and you pick the folder again to rescan. In Brave, turning on brave://flags/#file-system-access-api lets Crate remember folders.')+'</div>';
+ ordChips('#kord',true);
+ if(x){const q=x.files||[];$('#klist').innerHTML='<li class="box" style="margin-top:4px"><div class="ahead"><button class="ghost" data-a="locback" style="padding:0 10px 0 0">‹ Folders</button><h3>'+esc(x.name)+'</h3></div><div class="note">'+pl(q.length,'audio file')+(x.scanned?' · scanned '+fmtD(x.scanned):'')+'</div></li>'+
+   q.slice(0,LOC.max).map(f=>{const i=f.lastIndexOf('/');return '<li class="lg"><div><b>'+esc(f.slice(i+1))+'</b>'+(i>0?'<span>'+esc(f.slice(0,i))+'</span>':'')+'</div></li>'}).join('')+
+   (q.length>LOC.max?'<li style="padding:12px 0"><button data-a="locmore" style="width:100%">Show more ('+(q.length-LOC.max)+')</button></li>':'')+(q.length?'':'<li class="empty"><b>No audio files</b>Nothing playable was found in this folder.</li>');return}
+ if(LOC.busy!==LOC.sel)LOC.sel=null;
+ $('#klist').innerHTML=L.map(d=>'<li class="lg" data-did="'+esc(d.id)+'"><button class="arow" data-a="locopen" style="padding:0;border:0;min-height:44px"><div><b>'+esc(d.name)+'</b><small>'+(LOC.busy===d.id?'Scanning…':pl((d.files||[]).length,'audio file')+(d.kind==='pick'?' · list only':''))+'</small></div></button><div class="ra"><button data-a="locscan" aria-label="Rescan"'+(LOC.busy?' disabled':'')+'>'+ICON.back+'</button><button class="d" data-a="locdel" aria-label="Remove folder">'+ICON.drop+'</button></div></li>').join('')||
+  '<li class="empty"><b>No folders yet</b>Add a folder with your own music (bought downloads, EPs, CD rips). Crate lists the audio files in it.</li>'}
 function renderLog(){$('#lcount').textContent=S.log.length+' dropped';
  ordChips('#dord',!S.log.length);const lgi=new Map(S.log.map((e,i)=>[e,i]));$('#dlog').innerHTML=grouped(S.log,1e9,e=>{const i=lgi.get(e);return '<div class="lg"><div><b>'+esc(e.t)+'</b><span>'+esc(e.c)+' · '+fmtD(e.at)+' · after '+e.plays+' play'+(e.plays===1?'':'s')+(e.auto?' · auto-dropped after '+e.sdrop+' soft drop'+(e.sdrop>1?'s':''):'')+(e.restored?' · restored':'')+'</span></div><div class="ra"><a href="'+yurl(e.id)+'" target="_blank" rel="noopener" aria-label="Open on YouTube"><button tabindex="-1" class="ghost" style="width:40px;padding:0">'+ICON.out+'</button></a>'+(e.restored||(S.items[e.id]&&S.items[e.id].status!=='dropped')?'':'<button data-a="restore" data-i="'+i+'" aria-label="Restore">'+ICON.back+'</button>')+'</div></div>'},'div')||'<div class="empty"><b>No drops yet</b>Swipe a song left to drop it. It shows up here.</div>'}
 function renderDisc(){$('#dsrc').innerHTML=Object.keys(SRC).map(k=>'<button data-ds="'+k+'" class="'+(dsel.src.has(k)?'on':'')+'">'+SRC[k]+'</button>').join('');
@@ -944,6 +990,9 @@ document.addEventListener('click',async e=>{const ae=e.target.closest('[data-art
  if(t.dataset.dside){if(duel){duel.side=t.dataset.dside;load();renderDuel()}return}
  if(t.dataset.sa)return subAction(t.dataset.sa,t.closest('[data-sid]').dataset.sid);
  const a=t.dataset.a;if(!a)return;const id=t.closest('[data-id]')&&t.closest('[data-id]').dataset.id;
+ if(a.startsWith('loc')){const did=t.closest('[data-did]')&&t.closest('[data-did]').dataset.did;
+  if(a==='locadd')return addFolder();if(a==='locopen'){LOC.sel=did;LOC.max=300;renderKeeps();return scrollTo(0,0)}if(a==='locback'){LOC.sel=null;return renderKeeps()}
+  if(a==='locmore'){LOC.max+=500;return renderKeeps()}if(a==='locscan')return rescanDir(did);if(a==='locdel')return removeDir(did)}
  if(['drop','sdrop','soft','hard','revive'].includes(a))return act(a,id);
  if(a==='playnow')return playNow(id);
  if(a==='jump'){if(Date.now()-stripDrop<500)return;const i=+t.dataset.i;if(ok(S.queue[i])){S.pos=i;preview=null;save();if(!started)start();else load()}return}
@@ -982,6 +1031,7 @@ $('#prev').onclick=()=>{if(started)prev()};
 $('#gear').onclick=()=>show(view==='set'?'play':'set');
 $('#vbtn').onclick=e=>{e.stopPropagation();const v=$('#art').classList.toggle('video');$('#vbtn span').textContent=v?'Cover':'Video'};
 $('#add').onclick=addLinks;
+$('#locIn').onchange=e=>onLocPick(e.target);
 $('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('#links').value=($('#links').value+'\n'+t).trim()}catch(e){st('Paste blocked. Long-press the box and paste instead.')}};
 $('#lq').oninput=()=>{lmax=150;renderLib()};
 $('#dgo').onclick=discover;

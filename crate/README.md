@@ -129,6 +129,15 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 - Keeps tab: Hard keeps / Keep suggestions / Undecided. Export: copy links, CSV, JSON, and "Open on YouTube" via `watch_videos?video_ids=` (50 per link; it can be saved as a YouTube playlist).
 - Drops tab: every drop with its date and plays, including auto-drops. Restore sets the counts to 0.
 
+### Local music folders (Keeps → Local, v2.27)
+- First step of the backlog item "Local files for keep songs": register folders with your own music (bought downloads, EPs, CD rips) and see the audio files in them. Linking a file to a keep and playing it isn't built yet (see the backlog).
+- The **Local** chip in Keeps (after Undecided, with the number of folders) shows **Add music folder**, the registered folders (name, number of audio files, **Rescan** ↺, **Remove** ✕ with two taps within 4 s) and, after tapping a folder, its audio files (file name, sub folder below; 300 at a time, then "Show more"). Removing only forgets the folder; nothing on the phone is changed or deleted. Crate only ever reads.
+- Audio = file extension mp3, m4a, m4b, aac, flac, ogg, oga, opus, wav, wma, weba, webm, mka, aif(f), alac, ape, wv, mp2, amr, 3gp, or a MIME type `audio/*`. Sub folders are scanned too; files are sorted by path with numbers in order ("2" before "10").
+- Two ways to pick, chosen by feature detection (`hasDirPicker()`):
+  - **File System Access API** (`showDirectoryPicker`, read only): Chrome (also on Android in recent versions). The folder handle is stored, so **Rescan** reads the folder again later (after a reload the browser asks for permission once). Adding a folder that's already registered rescans it instead (`isSameEntry`).
+  - **Fallback** `<input type=file webkitdirectory multiple>` (`#locIn`): used when the API is missing. **Brave disables the API by default** (desktop and Android; `brave://flags/#file-system-access-api` turns it on, see [brave-browser#44411](https://github.com/brave/brave-browser/issues/44411)), so this is what the user gets on Brave unless they flip the flag; the Local view says so. Only the file list is kept ("list only"); Rescan opens the picker again. Picking a folder with the same name updates that entry. If the phone's picker ignores `webkitdirectory` and lets you pick files instead, the entry is called "Picked files".
+- Stored in IndexedDB `crate` / store `dirs` (keyPath `id`; the database went from version 1 to 2 for it, `emb` is kept). Not in `S`, so **not in backups** (handles can't be exported) and not touched by "Erase everything".
+
 ### List order (Library, Keeps, Drops)
 - An **order row** under each list: **Newest** (default), **By artist**, **Similar**. One choice shared by all three tabs, remembered in `localStorage` `crate.ord` (not in backups). Library → "This round" always stays in play order.
 - Newest: Library by `added`; Hard keeps by `keptAt`; Keep suggestions / Undecided by `keptAt || retiredAt`; Drops by drop time (the log is newest first).
@@ -163,10 +172,12 @@ Item = { id, t /*title*/, c /*channel*/, cid, d /*seconds*/, added, plays, soft,
          end? /*hand-set end time in video seconds, v2.18*/,
          w? /*listens per ISO week {'2026-W49': n}, v2.22*/, mx? /*mixed-in keep listens, v2.22*/ }
 ```
+IndexedDB `crate` (version 2) holds what doesn't fit in `S`: store `emb` (embeddings, key = item id) and store `dirs` (v2.27, local music folders): `{id, name, kind:'handle'|'pick', handle? /*FileSystemDirectoryHandle*/, files:[relative paths], added, scanned}`.
+
 Split part ids are `VIDEOID@start`; `vidOf(id)`, `th(id)` and `yurl(id)` handle them (the link gets `&t=…s`).
 
 ## 5. Code map (`index.html`, one `<script>` block wrapped in `{ }`)
-In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, listening history and artist stats (`wk`, `tally`, `artistStats`, `dropArtist`), `artistPick`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`, `moveSlot`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `countMix`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, strip drag to reorder, boot.
+In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`) → rotation (`checkRetire`, `artistKey`, listening history and artist stats (`wk`, `tally`, `artistStats`, `dropArtist`), `artistPick`, `fill`, `newRound`, `orderParts`, `replaceSlot`, `ensureQueue`, `moveSlot`) → player (`load`, `next`, `prev`, `onState`, `endOnce`, `countIt`, the 1 s ticker, `pause`/`resume`, `countMix`, `annStatus`, `announce`, the silent audio loop + MediaSession, `loadYT`, `start`) → `act()` (drop / sdrop / soft / hard / revive / later) → YouTube Data API (`api`, `details`, `playlistIds`, `channelId`, `channelPick`) → link parsing and import (`parse`, `addItem`, `addLinks`) → split (`parseChapters`, `splitItem`, `splitNow`, `unsplit`) → Discover → export → embeddings (IndexedDB + worker, `embedAll`) → local music folders (`loadDirs`, `addFolder`, `scanHandle`, `rescanDir`, `onLocPick`, `removeDir`) → subscriptions → duel → rendering (`render*`) → events, swipe handling, strip drag to reorder, boot.
 
 - The YouTube IFrame API is loaded only on the first "Start listening" (privacy: nothing goes to Google before that). No Google Fonts (system fonts).
 - `?test` in the URL exposes `window.__c` (state accessors and a few functions) for the tests.
@@ -195,6 +206,7 @@ python3 crate/tests/test_keepmix.py    # mix in keeps: off by default, each slid
 python3 crate/tests/test_endtime.py    # song end time: chip in the second half, End song here, Undo, Ends at / clear, split parts, 360 px layout
 python3 crate/tests/test_subtop.py     # playlist 'only the first N': off by default, top N minus existing, climbers, clear/0, reload, 360 px
 python3 crate/tests/test_artists.py    # Artists view: ISO weeks, stats, drop suggestion, list/detail at 360 px, artist drop + undo (also on the playing round), weekly plays incl. mixed-in keeps
+python3 crate/tests/test_local.py      # Keeps → Local: fallback picker (list only, update, reload, remove, 360 px), File System Access handle (recursive scan, no duplicate, rescan after reload), v1 → v2 database upgrade
 python3 crate/tests/test_backup.py     # backup = state, erase, bad files, restore, reload, two tabs, old backups
 ```
 Both serve the repository on localhost, block all external traffic, and replace YouTube with a fake player (`window.__yt`, with `__speed` for fast-forward and `__yt.end()`) and a mocked Data API.
