@@ -126,6 +126,7 @@ with sync_playwright() as p:
     check(pv() is None and S()["queue"][S()["pos"]]==r0 and calls()[-1]["videoId"]==r0, "Previous leaves the run and goes back to the round song before it")
     check("kept" not in (pg.get_attribute("#card","class") or ""), "no golden frame on round songs")
     # weighting (v2.26): hard keep 1, keep suggestion 0.1 per song -> 4 hard + 2 suggestions: suggestions ~ 0.2/4.2 = 4.8 %
+    pg.evaluate("for(const i of Object.values(__c.S().items))delete i.h")  # Next above cooled some keeps (hotness, v2.29); test the status weights alone
     r=pg.evaluate("""()=>{const out={keep:0,hard:0,rep:0};let last=null;for(let n=0;n<4200;n++){const it=__c.pickKeep();out[it.status]++;if(it.id===last)out.rep++;last=it.id}return out}""")
     share=r["keep"]/4200
     check(0.035<share<0.062, f"keep suggestions come up a tenth as often as hard keeps per song ({share:.3f}, ideal 0.048)")

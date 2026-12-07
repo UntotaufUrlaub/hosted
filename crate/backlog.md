@@ -6,10 +6,10 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Smart mood search: pick songs for what you feel like right now, e.g. chill, pushy/aggressive, rap, metal, or background music (lofi, instrumental, no vocals).
   - Open question: how to implement it. Possible routes: the description embeddings Crate already has (similarity to a mood text), BM25 over title, artist, channel and tags (backlog item below), an LLM tagging songs by mood (like LLM-boosted Discover), or mood tags set by hand.
 - Playing all keep songs
-- Hotness for keep songs: each keep song gets a hotness score. Skipping it (Next while it plays) makes it cooler; playing it deliberately (picking it yourself, e.g. Play now or a tap in Keeps) makes it hotter. Hot songs play more often.
-  - Where it would apply: the keep picks in Mix in keeps (v2.19, README "Mix in keeps"), weighted by status since v2.26 (hard keep 1, keep suggestion 0.1); hotness could multiply that base weight, and "Playing all keep songs" (item above) could weight by hotness instead.
-  - Open: how fast it rises and falls, whether it cools down slowly by itself over time, and whether it should be visible (e.g. a sort or tag in Keeps).
-  - Possible extension, contextual hotness: a song can be hot in one mood or context and cold in another, e.g. hot for background music but cold for party music. Would keep one score per context and need the current context known, so it ties into the smart mood search of the playlist item (first item).
+- Hotness for keep songs, what's left after v2.29 (built: README "Mix in keeps" → Hotness; skip −1, deliberate play +1, score −5…+5, weight 0.1…10 = factor 100):
+  - Contextual hotness: a song can be hot in one mood or context and cold in another, e.g. hot for background music but cold for party music. Would keep one score per context and need the current context known, so it ties into the smart mood search of the playlist item (first item).
+  - "Playing all keep songs" (item above) could weight by hotness.
+  - Open: slow cooling back towards 0 over time, a hotness sort or filter in Keeps, and whether the step size (5 skips from neutral to coldest) feels right after use.
 - Artist drop suggestion as a prompt: v2.22 shows a "Drop?" tag in Library → Artists; Crate could also offer it on its own (e.g. a toast after the drop that crosses the line).
 - Year review (Spotify-style): top artists and songs of the year, plays per week or month, new artists discovered, keeps of the year. Weekly plays are recorded since v2.22 (`Item.w`, README "Listening history").
   - Open: soft keeps and soft drops still have no date, so "decisions per week" isn't possible yet; a per-week counter for them would be cheap.
@@ -42,6 +42,7 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
 
 ## Done
 
+- v2.29: Hotness for keeps: skipping a keep cools it, playing it on purpose (cover tap in Keeps, ▶ on a local file) heats it; Mix in keeps picks the hottest 100× as often as the coldest (local files too)
 - v2.28: Local files play in Mix in keeps (as hard keeps, weight 1), picked once per session ("Pick again to play")
 - v2.27: Local tab in Keeps: register music folders and list their audio files (first step of local files for keep songs)
 - v2.26: Keep suggestions weighted down in Mix in keeps (hard keep 1, keep suggestion 0.1 per song)
