@@ -19,13 +19,15 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Linking a file to a keep entry by hand is a must, because CD rips will often have slightly different names.
   - Nice to have: register music folders and let Crate scan them now and then for exact name matches.
   - Crate is browser-only, so it can only reach files you grant it. Related to the playlist item above.
-  - Done in v2.27: Keeps → Local registers folders and lists their audio files (README "Local music folders"). Brave disables the File System Access API, and on Android its flag (`brave://flags/#file-system-access-api`) says "not available on your platform", so on the phone Crate only keeps the file list (picked via `webkitdirectory`) and can't open a file again without a new pick.
-  - Left: link a file to a keep entry by hand (store the folder name and relative path on the item, e.g. `Item.loc`), automatic exact-name matching against keeps, and playing the file in an `<audio>` element instead of YouTube (round, Mix in keeps, lock-screen controls).
+  - Done in v2.27: Keeps → Local registers folders and lists their audio files (README "Local music folders"). Brave disables the File System Access API, and on Android its flag (`brave://flags/#file-system-access-api`) says "not available on your platform", so on the phone Crate only keeps the file list between sessions.
+  - Done in v2.28: playback with option (a) below, pick once per session: every file of a folder picked this session joins Mix in keeps as a hard keep (weight 1) and plays in an `<audio>` element. "Pick again to play" on each folder that isn't loaded this session.
+  - Left: link a file to a keep entry by hand (store the folder name and relative path on the item, e.g. `Item.loc`) so the song plays from the file instead of YouTube, automatic exact-name matching against keeps, and local files in rounds and the play limit (today they're only mixed in).
+  - Left for local files in the pool: decisions on them (drop one from the pool, or mark it a keep suggestion with weight 0.1), listening history and plays for them (there's no `S.items` entry to store it on; would need one per file, keyed by folder name and path), reading title and artist from ID3/Vorbis tags instead of the file name, and a check on the phone that the `<audio>` element keeps playing with the screen locked on Brave Android.
   - Playback without lasting folder access (Brave on Android), options:
-    - (a) Pick once per session: the first time a linked local song is due, Crate asks you to pick the music folder (one tap on "Allow local files", the picker opens on the last folder). The picked `File` objects stay in memory until the page is closed or reloaded, and the song plays from `URL.createObjectURL(file)`. Matching uses the stored relative path, so it survives a re-pick. Until you pick, local songs fall back to their YouTube video (or are skipped if there is none). Cheap to build; the cost is one pick per session, and a reload (Android may discard the background tab) asks again.
+    - (a) Pick once per session (built in v2.28 for the Mix in keeps pool). The picked `File` objects stay in memory until the page is closed or reloaded (Android may discard a background tab, which asks again).
     - (b) Copy the linked files into the browser's own storage: when you link a file, Crate copies it into IndexedDB or the origin private file system (OPFS, `navigator.storage.getDirectory()`, which is separate from the folder pickers; Brave Android support needs checking). It then plays any time with no pick. Costs phone storage (a 3-minute MP3 is about 4–8 MB, a FLAC 20–40 MB), counts against the site's quota (`navigator.storage.persist()` is already requested), and is lost with the site data; not in backups. Fits "only keep songs", which keeps it small.
     - (c) A mix: copy only hard keeps (or a size cap) and use (a) for the rest.
-    - Open: which option, what happens when a due local song isn't available (YouTube fallback vs skip), and whether Mix in keeps and the lock-screen controls work the same with an `<audio>` element in the background on Brave Android (needs a test on the phone).
+    - Open: whether (b) or (c) is worth it after using (a) for a while.
 - BM25 song similarity: a cheap text distance as a middle option between plain artist matching (`artistKey`) and description embeddings. Score songs against each other with BM25 over title, artist, channel and tags (maybe the description start), all computed in plain JS: no model download, no worker, instant on the phone.
   - Could fill in wherever embeddings are used today, for songs without an embedding or when you don't want to load the 30 MB model: description picks in `fill()` (README "Sampling"), "Similar" list order `groupList` (README "List order"), and duel pairing (README "Duel").
   - Needs the text kept: the description (`item.x`) is deleted after embedding today, so tags and description would have to be stored (short) for BM25 to use them.
@@ -40,6 +42,7 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
 
 ## Done
 
+- v2.28: Local files play in Mix in keeps (as hard keeps, weight 1), picked once per session ("Pick again to play")
 - v2.27: Local tab in Keeps: register music folders and list their audio files (first step of local files for keep songs)
 - v2.26: Keep suggestions weighted down in Mix in keeps (hard keep 1, keep suggestion 0.1 per song)
 - v2.22: Artists view in Library (stats per artist, artist drop with a suggestion tag) and weekly listening history
