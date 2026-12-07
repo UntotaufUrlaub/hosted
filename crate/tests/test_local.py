@@ -36,7 +36,7 @@ with sync_playwright() as p:
     check(pg.locator("#kchips [data-kf=local]").inner_text().strip()=="Local 0", "Keeps has a Local chip with 0 folders")
     pg.tap("#kchips [data-kf=local]"); pg.wait_for_timeout(200)
     check("No folders yet" in pg.inner_text("#klist"), "empty state shown")
-    check("brave://flags/#file-system-access-api" in pg.inner_text("#kexp"), "without the API the note explains the Brave flag")
+    check("pick the folder again" in pg.inner_text("#kexp"), "without the API the note says the folder is picked again to rescan")
     check(pg.locator("#kchips [data-kf=hard]").count()==1 and not pg.locator("#kexp [data-a=copy]").count(), "export buttons are hidden on Local")
     pick_dir(pg,MD)
     txt=pg.inner_text("#klist")

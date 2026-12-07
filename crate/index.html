@@ -710,7 +710,7 @@ async function idbPut(ents){const d=await db();return new Promise((res,rej)=>{co
 async function idbClear(){const d=await db();return new Promise(res=>{const t=d.transaction('emb','readwrite');t.objectStore('emb').clear();t.oncomplete=res})}
 /* ---------- local music folders (Keeps → Local, v2.27) ----------
    IndexedDB store 'dirs': {id, name, kind:'handle'|'pick', handle? (FileSystemDirectoryHandle), files:[relative paths], added, scanned}.
-   'handle' = picked with showDirectoryPicker (Chrome; Brave only with brave://flags/#file-system-access-api), rescannable later.
+   'handle' = picked with showDirectoryPicker (Chrome; Brave on desktop only with brave://flags/#file-system-access-api, Brave on Android not at all), rescannable later.
    'pick' = picked with <input webkitdirectory> (or plain files where the phone ignores that): only the file list is kept. */
 const AUDIO=/\.(mp3|m4a|m4b|aac|flac|ogg|oga|opus|wav|wma|weba|webm|mka|aiff?|alac|ape|wv|mp2|amr|3gp)$/i;
 const isAudio=(n,t)=>AUDIO.test(n)||/^audio\//.test(t||'');
@@ -954,7 +954,7 @@ function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(
  ordChips('#kord',!list.length);$('#klist').innerHTML=(list.length?simNote(list)+grouped(list,1e9,i=>row(i,acts(i)),'li'):'')||'<li class="empty"><b>Empty</b>'+(kf==='hard'?'Swipe a song up to hard keep it.':'Songs land here after '+S.settings.max+' plays.')+'</li>'}
 function renderLocal(){const L=LOC.dirs||[],x=L.find(d=>d.id===LOC.sel);
  $('#kexp').innerHTML='<button class="pri" data-a="locadd" style="flex-basis:100%"'+(LOC.busy?' disabled':'')+'>'+ICON.plus+'Add music folder</button>'+
-  '<div class="note" style="flex-basis:100%">'+(hasDirPicker()?'Crate remembers the folder and can rescan it later. It only reads, nothing is changed on the phone.':'This browser can’t keep access to a folder, so Crate saves the list of audio files and you pick the folder again to rescan. In Brave, turning on brave://flags/#file-system-access-api lets Crate remember folders.')+'</div>';
+  '<div class="note" style="flex-basis:100%">'+(hasDirPicker()?'Crate remembers the folder and can rescan it later. It only reads, nothing is changed on the phone.':'This browser can’t keep access to a folder, so Crate saves the list of audio files and you pick the folder again to rescan. (Brave on Android has no way to allow it.)')+'</div>';
  ordChips('#kord',true);
  if(x){const q=x.files||[];$('#klist').innerHTML='<li class="box" style="margin-top:4px"><div class="ahead"><button class="ghost" data-a="locback" style="padding:0 10px 0 0">‹ Folders</button><h3>'+esc(x.name)+'</h3></div><div class="note">'+pl(q.length,'audio file')+(x.scanned?' · scanned '+fmtD(x.scanned):'')+'</div></li>'+
    q.slice(0,LOC.max).map(f=>{const i=f.lastIndexOf('/');return '<li class="lg"><div><b>'+esc(f.slice(i+1))+'</b>'+(i>0?'<span>'+esc(f.slice(0,i))+'</span>':'')+'</div></li>'}).join('')+
