@@ -107,6 +107,10 @@ ul.list{list-style:none;margin:0;padding:0}
 .row img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
 .kpl{padding:0;border:0;background:none;position:relative;width:72px;border-radius:8px}.kpl img{display:block}.kpl svg{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;color:#fff;filter:drop-shadow(0 1px 2px #000)}
 .hot{color:var(--acc)}.hot.cold{color:var(--soft)}
+#hotDist{margin-top:12px}.hdh{font-size:13px;color:var(--mute);margin-bottom:6px}.hdb{display:flex;gap:2px;height:90px;align-items:stretch}
+.hdb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.hdb span{font-size:11px;color:var(--mute);line-height:14px}
+.hdb i{display:block;width:100%;border-radius:4px 4px 0 0}.hdb i.c{background:var(--soft)}.hdb i.h{background:var(--acc)}.hdb i.z{background:var(--mute)}
+.hdx{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);border-top:1px solid var(--line);padding-top:4px}
 .rt b{display:block;font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rt span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt span.ra-art{padding:6px 0;margin:-6px 0;cursor:pointer}.rt span.ra-art i{font-style:normal;color:var(--ink)}
@@ -174,7 +178,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.29 · 2026-12-07</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.30 · 2026-12-08</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -284,6 +288,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <h3 style="margin-top:8px">Mix in keeps</h3>
     <label>Keeps between round songs <b id="v-keepMix"></b><input data-k="keepMix" type="range" min="0" max="9" step="1"></label>
     <div class="note" id="keepNote"></div>
+    <div id="hotDist"></div>
     <h3 style="margin-top:8px">Last-play announcement</h3>
     <label class="ck"><input type="checkbox" data-k="announce"> Chime and say this before a song’s last play</label>
     <label>Announcement<input data-k="annText" type="text" maxlength="140"></label>
@@ -295,7 +300,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.29 · 2026-12-07</div>
+    <div class="note">Crate v2.30 · 2026-12-08</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -467,14 +472,26 @@ const keepPool=()=>all().filter(i=>i.status==='hard'||i.status==='keep').concat(
    100× as likely as the coldest (user decision). Stored as Item.h, for local files in S.lh['<folder name>/<path>']. */
 const HOT=5,lkey=i=>{const d=(LOC.dirs||[]).find(x=>x.id===i.local.dir);return(d?d.name:i.local.dir)+'/'+i.local.path};
 const hotOf=i=>i.local?((S.lh||{})[lkey(i)]||0):((S.items[i.id]||i).h||0),heatW=i=>Math.pow(10,hotOf(i)/HOT);
-function heat(i,dv){const h=Math.max(-HOT,Math.min(HOT,hotOf(i)+dv));
+function heat(i,dv){const h=Math.round(Math.max(-HOT,Math.min(HOT,hotOf(i)+dv))*100)/100;
  if(i.local){const m=S.lh||(S.lh={}),k=lkey(i);if(h)m[k]=h;else delete m[k]}else{const it=S.items[i.id];if(!it)return;if(h)it.h=h;else delete it.h}save()}
-const hotTxt=h=>h>0?'hot +'+h:h<0?'cool '+h:'';
+const hotTxt=h=>{const n=Math.round(h*10)/10;return n>0?'hot +'+n:n<0?'cool '+n:''};
+/* a keep heard to the end (or Next after 80 %) warms up a little (v2.30): one early skip undoes four full plays, so a keep
+   skipped less than 1 time in 5 drifts hotter, more often drifts cooler (user: "otherwise everything goes to cold") */
+const WARM=0.25;
 /* how much of the playing keep was heard (0..1), null if unknown */
 function heardFrac(){if(!preview)return null;if(locOn()){const d=lau.duration||0;return d>0?lau.currentTime/d:0}
  if(!ready||loadedId!==preview.id)return null;let t=0,d=0;try{t=player.getCurrentTime()||0;d=player.getDuration()||0}catch(e){}
  const it=S.items[loadedId]||preview,t0=it.s||0,E=endOf(it)||d;return E>t0?(t-t0)/(E-t0):0}
-function skipCool(){if(!isMix())return;const f=heardFrac();if(f!=null&&f<0.8)heat(preview,-1)}
+function skipCool(){if(!isMix())return;const f=heardFrac();if(f!=null)heat(preview,f<0.8?-1:WARM)}
+/* Settings → Mix in keeps: how hotness is spread over all keeps and registered local files (v2.30), one bar per step -5 … +5 */
+function hotDist(){const hs=all().filter(isKeep).map(i=>i.h||0),lh=S.lh||{};
+ for(const d of LOC.dirs||[])for(const f of d.files||[])hs.push(lh[d.name+'/'+f]||0);
+ const bins=Array(2*HOT+1).fill(0);for(const h of hs)bins[Math.round(h)+HOT]++;return{hs,bins}}
+function renderHotDist(){const el=$('#hotDist');if(!el)return;if(!LOC.dirs)loadDirs().then(()=>{if(view==='set')renderHotDist()}).catch(()=>{});const{hs,bins}=hotDist();if(!hs.length){el.innerHTML='';return}
+ const mx=Math.max(...bins),cool=hs.filter(h=>h<=-0.5).length,hot=hs.filter(h=>h>=0.5).length,mean=hs.reduce((a,b)=>a+b,0)/hs.length;
+ el.innerHTML='<div class="hdh">Hotness of '+pl(hs.length,'keep')+'</div><div class="hdb" role="img" aria-label="Hotness distribution: '+bins.map((n,i)=>(i-HOT)+': '+n).join(', ')+'">'+
+  bins.map((n,i)=>{const v=i-HOT;return'<div title="'+(v>0?'+':'')+v+': '+pl(n,'keep')+'"><span>'+(n||'')+'</span><i class="'+(v<0?'c':v>0?'h':'z')+'" style="height:'+(n?Math.max(3,n/mx*82):0)+'%"></i></div>'}).join('')+
+  '</div><div class="hdx"><span>−5 cool</span><span>0</span><span>hot +5</span></div><div class="note">'+cool+' cool · '+(hs.length-cool-hot)+' neutral · '+hot+' hot · average '+(Math.abs(mean)<0.05?'0':(mean>0?'+':'')+mean.toFixed(1))+'. Each step multiplies the chance by about 1.6; +5 plays 100× as often as −5.</div>'}
 /* play a keep or a local file on purpose (v2.29): it heats up and plays like a mixed-in keep, then the round goes on */
 function playKeep(k){if(!k)return;heat(k,1);preview=Object.assign({},k,{mix:0,pick:true});show('play');ensureStarted();ensureQueue();load();toast(k.t+' · '+(hotTxt(hotOf(k))||'neutral'))}
 /* a random keep, weighted by status (v2.26: hard keep 1, keep suggestion 0.1 per song) times hotness (v2.29, 0.1 … 10).
@@ -561,7 +578,7 @@ function onState(e){if(locOn())return;const s=e.data;playing=s===1;renderPP();
 function endOnce(){if(endSeq===loadSeq)return;endSeq=loadSeq;try{player.stopVideo()}catch(e){}
  const li=loadedId&&S.items[loadedId];if(li&&li.resume){li.resume=0;save()}loadedId=null;
  if(duel){duel.side=duel.side==='a'?'b':'a';load();renderDuel();return}
- if(isMix()){countMix();return mixNext()}if(preview){preview=null;load();return}countIt();next()}
+ if(isMix()){heat(preview,WARM);countMix();return mixNext()}if(preview){preview=null;load();return}countIt();next()}
 function onErr(e){if(locOn())return;if(duel){const x=duelIt();if(x){x.status='bad';x.err=e.data}save();toast('Unplayable, skipped');return newPair()}const it=preview||cur();if(isMix()){toast('Unplayable, skipped: '+short(preview.t));return mixNext()}if(preview){toast('That video can’t be embedded');preview=null;return load()}
  if(it){it.status='bad';it.err=e.data;toast('Unplayable, skipped: '+short(it.t));if(replaceSlot(it.id)){save();return load()}}save();next()}
 function countMix(){if(!isMix()||counted)return;counted=true;const it=S.items[preview.id];if(!it)return;it.mx=(it.mx||0)+1;it.last=Date.now();tally(it);save()}
@@ -1023,6 +1040,7 @@ function mixLabels(){const a=+S.settings.gArt||0,b=+S.settings.gDesc||0,c=Math.m
  const nl=localPool().length,wt=locWaiting();
  $('#keepNote').textContent=(k?'Random songs from Hard keeps and Keep suggestions ('+kn+' now'+(nl?', '+nl+' of them local files':'')+') play between the round songs. They aren’t counted and stay where they are.':'Only round songs play. Slide right to mix in songs from Hard keeps and Keep suggestions.')+
   (wt.length?' Local files from '+wt.map(d=>d.name).join(', ')+' are left out until you tap “Pick again to play” in Keeps → Local (once per session).':'');
+ renderHotDist();
  $('#mixNote').textContent=c?'Each new pick: '+(100-c)+'% random, '+c+'% themed: '+Math.round(a/(a+b)*100)+'% by artist, '+Math.round(b/(a+b)*100)+'% by description.':'Rounds are fully random (weighted toward songs you’ve heard less).'}
 function renderSet(){mixLabels();if(!LOC.dirs)loadDirs().then(mixLabels);if(!EMB.busy)loadEmbs().then(()=>{if(!EMB.busy)$('#embSt').textContent=embSummary()});document.querySelectorAll('[data-k]').forEach(el=>{const v=S.settings[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
  const q=S.settings.quota;$('#quota').textContent='API units used today: '+(q&&q.day===new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})?q.used:0)+' of 10,000 (Discover “similar” costs ~100–200 per run).'}
@@ -1136,7 +1154,7 @@ if(!Array.isArray(S.subs))S.subs=[];
 setTimeout(checkDue,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDue()});
 loadEmbs();ensureQueue();render();
 /* test hook, only with ?test in the address */
-if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,LOC,localPool,heat,hotOf,heatW,playKeep,locOn,lau:()=>lau,wk,artistStats,dropArtist,checkSub,preview:()=>preview,mixDue,pickKeep,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
+if(/[?&]test\b/.test(location.search))window.__c={S:()=>S,LOC,localPool,hotDist,heat,hotOf,heatW,playKeep,locOn,lau:()=>lau,wk,artistStats,dropArtist,checkSub,preview:()=>preview,mixDue,pickKeep,endOf,lastAnn:()=>lastAnn,orderParts,annStatus,EMB,groupList,duel:()=>duel,playNow,moveSlot,th,yurl,artistKey,artistName,setArtist,save,fill};
 }
 </script>
 </body>
