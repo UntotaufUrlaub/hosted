@@ -10,6 +10,10 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Contextual hotness: a song can be hot in one mood or context and cold in another, e.g. hot for background music but cold for party music. Would keep one score per context and need the current context known, so it ties into the smart mood search of the playlist item (first item).
   - "Playing all keep songs" (item above) could weight by hotness.
   - Open: slow cooling back towards 0 over time, a hotness sort or filter in Keeps, and whether the step sizes (skip −1, full play +0.25, deliberate play +1) feel right after use.
+- To discuss: hotness for artists, an extension of the per-keep hotness above (v2.29/v2.30: score −5…+5, early skip −1, deliberate play ▶ +1, full play +0.25). The idea: an artist you keep skipping cools, one you keep playing heats.
+  - Open: derive it from the artist's songs (e.g. average or sum of their keeps' hotness, so nothing new to store) or track it separately (its own score per `artistKey`, moved by the same skip/play events, so it also covers songs that aren't keeps yet).
+  - Open: what it affects. Options: weight Mix in keeps picks by artist hotness on top of song hotness (careful not to double count if it's derived), weight the artist pick in `fill()` (README "Sampling") so hot artists' backlog songs come up sooner, show it in Library → Artists (column or sort), or feed it to the drop suggestion and Discover.
+  - Related: featured artists (item below), a song by A ft. B might heat B too.
 - Artist drop suggestion as a prompt: v2.22 shows a "Drop?" tag in Library → Artists; Crate could also offer it on its own (e.g. a toast after the drop that crosses the line).
 - Year review (Spotify-style): top artists and songs of the year, plays per week or month, new artists discovered, keeps of the year. Weekly plays are recorded since v2.22 (`Item.w`, README "Listening history").
   - Open: soft keeps and soft drops still have no date, so "decisions per week" isn't possible yet; a per-week counter for them would be cheap.
