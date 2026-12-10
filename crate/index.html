@@ -178,7 +178,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.31 · 2026-12-10</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.32 · 2026-12-10</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -300,7 +300,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.31 · 2026-12-10</div>
+    <div class="note">Crate v2.32 · 2026-12-10</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -560,14 +560,16 @@ async function locPlay(it){const seq=++loadSeq,m=LOC.mem.get(it.local.dir),h=m&&
  const a=locAudio();locStop();loadedId=it.id;a.src=URL.createObjectURL(f);setMedia(it);a.play().catch(e=>{if(e.name!=='AbortError'&&locOn())locFail('can’t be played')})}
 /* songs to send back to the backlog when they finish (soft keep with that setting on) */
 const leaveSet=new Set();
+/* leaving the playing round song: if it retired during this play (or softBack wants it out) its slot gets a new song.
+   v2.32: also when leaving by tapping another song in the strip, Play now or Previous, not only Next (it used to stay grey) */
+function leaveCur(){if(preview||!cur())return;const id=cur().id;if(!ok(id))replaceSlot(id);else if(leaveSet.has(id)){leaveSet.delete(id);replaceSlot(id,true)}}
 function next(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}
  if(isMix()){skipCool();return mixNext()}
  const i0=S.pos,r0=S.roundNo,fromRound=!preview&&!!cur();
- if(!preview&&cur()&&!ok(cur().id))replaceSlot(cur().id);
- else if(!preview&&cur()&&leaveSet.has(cur().id)){leaveSet.delete(cur().id);replaceSlot(cur().id,true)}
+ leaveCur();
  preview=null;let p=-1;for(let i=S.pos+1;i<S.queue.length;i++)if(ok(S.queue[i])){p=i;break}
  if(p<0){newRound(false);p=S.queue.findIndex(ok)}S.pos=Math.max(p,0);if(fromRound&&started)mixStart(mixDue(i0,r0));save();load()}
-function prev(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}const wasMix=isMix();if(wasMix)preview=null;else if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){S.pos=i;save();return load()}
+function prev(){if(duel){duel.side=duel.side==='a'?'b':'a';load();return renderDuel()}const wasMix=isMix();if(wasMix)preview=null;else if(preview){preview=null;return load()}for(let i=S.pos-1;i>=0;i--)if(ok(S.queue[i])){leaveCur();S.pos=i;save();return load()}
  /* a keep run right after a new round started has no round song before it: play the round's first song (v2.26; it kept playing the keep) */
  if(wasMix)return load();if(ready)player.seekTo(0,true)}
 function onState(e){if(locOn())return;const s=e.data;playing=s===1;renderPP();
@@ -641,7 +643,7 @@ function act(kind,id){if(!id&&!mixOk(kind))return;id=id||(preview?preview.id:cur
  else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();if(!isCur)replaceSlot(id);toast('Hard keep: in Keeps, out of rotation',true)}
  else if(kind==='revive'){it.status='active';it.plays=0;it.soft=0;it.sdrop=0;delete it.err;delete it.keptAt;toast('Back in rotation',true)}
  save();render()}
-function playNow(id){if(!ok(id))return;const i=S.queue.indexOf(id);if(i>=0)S.pos=i;else{S.queue.splice(S.pos+1,0,id);S.pos=S.queue.length>1?S.pos+1:0;S.items[id].pn=S.roundNo;
+function playNow(id){if(!ok(id))return;if(id!==(cur()&&cur().id))leaveCur();const i=S.queue.indexOf(id);if(i>=0)S.pos=i;else{S.queue.splice(S.pos+1,0,id);S.pos=S.queue.length>1?S.pos+1:0;S.items[id].pn=S.roundNo;
  /* keep the round at its set length: the least heard song goes back to the backlog (the last one if several tie);
     songs added with Play now in this pass are spared, unless only they are left */
  const size=Math.max(1,+S.settings.round||10),pinned=x=>S.items[x]&&S.items[x].pn===S.roundNo;
@@ -1073,7 +1075,7 @@ document.addEventListener('click',async e=>{const ae=e.target.closest('[data-art
  if(['drop','sdrop','soft','hard','revive'].includes(a))return act(a,id);
  if(a==='playnow')return playNow(id);
  if(a==='kplay')return playKeep(S.items[id]);
- if(a==='jump'){if(Date.now()-stripDrop<500)return;const i=+t.dataset.i;if(ok(S.queue[i])){S.pos=i;preview=null;save();if(!started)start();else load()}return}
+ if(a==='jump'){if(Date.now()-stripDrop<500)return;const i=+t.dataset.i,jid=S.queue[i];if(ok(jid)){if(i!==S.pos)leaveCur();S.pos=S.queue.indexOf(jid);preview=null;save();if(!started)start();else load()}return}
  if(a==='duel')return startDuel();
  if(a==='split')return splitNow(cur());
  if(a==='unsplit')return unsplit(id);
