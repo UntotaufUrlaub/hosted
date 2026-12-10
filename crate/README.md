@@ -154,7 +154,8 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
 
 ### List order (Library, Keeps, Drops)
 - An **order row** under each list: **Newest** (default), **By artist**, **Similar**. One choice shared by all three tabs, remembered in `localStorage` `crate.ord` (not in backups). Library → "This round" always stays in play order.
-- Newest: Library by `added`; Hard keeps by `keptAt`; Keep suggestions / Undecided by `keptAt || retiredAt`; Drops by drop time (the log is newest first).
+- Newest: Library by `added`; Hard keeps by `keptAt`; Keep suggestions / Undecided by `retiredAt` (when the plays ran out and the song landed there); Drops by drop time (the log is newest first). `keptTime()`; since v2.31 a `keptAt` left over from an earlier hard keep is ignored outside Hard keeps, and Back to rotation / Restore delete it.
+- **Added to Crate** (v2.31, Keeps tabs only, `ORD_K`): by `added`, when the song first came into Crate. User asked for it next to Newest after asking which of the two Newest meant. Library has no such chip (its Newest already is `added`); while it's chosen, Library and Drops show Newest as chosen and use their Newest order. Exports keep the Newest order.
 - By artist: groups by `artistKey`, header shows `artistName` (original spelling). Biggest groups first; inside a group, the Newest order.
 - Similar (`groupList`): one pass in Newest order. A song joins the group its artist is already in; otherwise the group whose summed embedding has cosine ≥ `SIM_T` (0.5) with it, else starts a new group. Inside a group, songs are ordered artist by artist. Groups are labelled with their top 3 artists; single-song groups go into a final "No close match". Songs without an embedding can only group by artist; if under 80 % of the list has one, a note offers "Compute embeddings now".
 - Exports (copy, CSV, JSON, Open on YouTube) keep the Newest order.
@@ -218,6 +219,7 @@ In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`)
 pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
 python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status, soft keep/drop during the last play
 python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-drag by touch (phone emulation) and mouse, swipe still scrolls, tap still plays
+python3 crate/tests/test_keeporder.py  # Keeps order: Newest by when it became a keep (stale keptAt ignored), Added to Crate chip (Keeps only, remembered, Library shows Newest), Back to rotation clears keptAt, 360 px
 python3 crate/tests/test_keepmix.py    # mix in keeps: off by default, each slider step's ratio, not counted, greyed decisions, golden frame, drop, Previous, suggestion weight 0.1, 360 px settings
 python3 crate/tests/test_endtime.py    # song end time: chip in the second half, End song here, Undo, Ends at / clear, split parts, 360 px layout
 python3 crate/tests/test_subtop.py     # playlist 'only the first N': off by default, top N minus existing, climbers, clear/0, reload, 360 px

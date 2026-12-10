@@ -178,7 +178,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.30 · 2026-12-08</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.31 · 2026-12-10</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -300,7 +300,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.30 · 2026-12-08</div>
+    <div class="note">Crate v2.31 · 2026-12-10</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -639,7 +639,7 @@ function act(kind,id){if(!id&&!mixOk(kind))return;id=id||(preview?preview.id:cur
  else if(kind==='soft'){it.soft++;if(it.status==='active'){toast('Soft keep · '+eff(it)+'/'+S.settings.max+' plays used',true);checkRetire(it)}else if(!redo())toast('Soft keep noted',true);
   if(S.settings.softBack&&it.status==='active'&&!preview&&S.queue.includes(id)){if(isCur)leaveSet.add(id);else replaceSlot(id,true)}}
  else if(kind==='hard'){it.status='hard';it.keptAt=Date.now();if(!isCur)replaceSlot(id);toast('Hard keep: in Keeps, out of rotation',true)}
- else if(kind==='revive'){it.status='active';it.plays=0;it.soft=0;it.sdrop=0;delete it.err;toast('Back in rotation',true)}
+ else if(kind==='revive'){it.status='active';it.plays=0;it.soft=0;it.sdrop=0;delete it.err;delete it.keptAt;toast('Back in rotation',true)}
  save();render()}
 function playNow(id){if(!ok(id))return;const i=S.queue.indexOf(id);if(i>=0)S.pos=i;else{S.queue.splice(S.pos+1,0,id);S.pos=S.queue.length>1?S.pos+1:0;S.items[id].pn=S.roundNo;
  /* keep the round at its set length: the least heard song goes back to the backlog (the last one if several tie);
@@ -647,7 +647,7 @@ function playNow(id){if(!ok(id))return;const i=S.queue.indexOf(id);if(i>=0)S.pos
  const size=Math.max(1,+S.settings.round||10),pinned=x=>S.items[x]&&S.items[x].pn===S.roundNo;
  while(S.queue.length>size){const pick=spare=>{let k=-1,lo=Infinity;S.queue.forEach((x,j)=>{if(j===S.pos||(spare&&pinned(x)))return;const pl=S.items[x]?S.items[x].plays:-1;if(pl<=lo){lo=pl;k=j}});return k};
   let k=pick(true);if(k<0)k=pick(false);if(k<0)break;S.queue.splice(k,1);if(k<S.pos)S.pos--}}preview=null;show('play');if(!started)start();else load();save()}
-function restoreDrop(idx){const e=S.log[idx];if(!e)return;const it=S.items[e.id];if(it){snap(e.id);it.status='active';it.plays=0;it.soft=0;it.sdrop=0}e.restored=Date.now();save();render();toast('Restored to rotation',true)}
+function restoreDrop(idx){const e=S.log[idx];if(!e)return;const it=S.items[e.id];if(it){snap(e.id);it.status='active';it.plays=0;it.soft=0;it.sdrop=0;delete it.keptAt}e.restored=Date.now();save();render();toast('Restored to rotation',true)}
 
 /* ---------- YouTube Data API ---------- */
 function addQuota(c){const d=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),q=S.settings.quota||(S.settings.quota={day:'',used:0});if(q.day!==d){q.day=d;q.used=0}q.used+=c}
@@ -763,7 +763,9 @@ function preview_(id){const d=disc.find(x=>x.id===id);if(!d)return;preview=d;sho
 /* ---------- export ---------- */
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const csvq=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-function exportKeeps(kind){const list=all().filter(i=>i.status===kind).sort((a,b)=>(b.keptAt||b.retiredAt||0)-(a.keptAt||a.retiredAt||0));return list}
+/* Newest: hard keeps by when they were hard-kept, the others by when their plays ran out (v2.31: a keptAt left over from an earlier hard keep no longer counts) */
+const keptTime=i=>(i.status==='hard'?i.keptAt||i.retiredAt:i.retiredAt||i.keptAt)||i.added||0;
+function exportKeeps(kind){const list=all().filter(i=>i.status===kind).sort((a,b)=>keptTime(b)-keptTime(a));return list}
 
 /* ---------- description embeddings (on demand, in a worker that shuts down when done) ---------- */
 const EMB={map:new Map(),loaded:false,busy:false};
@@ -946,6 +948,9 @@ function renderPlay(){const it=preview||cur(),max=+S.settings.max||10;
 /* list order: newest (default), by artist, or by similarity */
 let ord='date';try{ord=localStorage.getItem('crate.ord')||'date'}catch(e){}
 const ORD={date:'Newest',artist:'By artist',sim:'Similar'},SIM_T=0.5;
+/* Keeps tabs get one more order (v2.31): when the song first came into Crate (`added`), next to Newest (when it got there).
+   Other lists have no chip for it and show their Newest order while it is chosen. */
+const ORD_K={date:'Newest',added:'Added to Crate',artist:'By artist',sim:'Similar'};
 function groupList(list,mode){if(mode==='artist'){const m=new Map();for(const it of list){const k=artistKey(it);if(!m.has(k))m.set(k,{label:artistName(it),items:[]});m.get(k).items.push(it)}
   return[...m.values()].sort((a,b)=>b.items.length-a.items.length)}
  if(mode!=='sim')return[{label:'',items:list}];
@@ -961,7 +966,7 @@ function groupList(list,mode){if(mode==='artist'){const m=new Map();for(const it
   c.items.sort((a,b)=>rank.get(artistKey(a))-rank.get(artistKey(b)));
   big.push({label:ar.slice(0,3).map(x=>x[1].name).join(' · ')+(ar.length>3?' +'+(ar.length-3):''),items:c.items})}
  big.sort((a,b)=>b.items.length-a.items.length);if(lone.length)big.push({label:'No close match',items:lone});return big}
-function ordChips(el,hide){const e=$(el);if(!e)return;e.style.display=hide?'none':'';e.innerHTML=hide?'':Object.keys(ORD).map(k=>'<button data-ord="'+k+'" class="'+(ord===k?'on':'')+'">'+ORD[k]+'</button>').join('')}
+function ordChips(el,hide,keeps){const e=$(el);if(!e)return;const O=keeps?ORD_K:ORD;e.style.display=hide?'none':'';e.innerHTML=hide?'':Object.keys(O).map(k=>'<button data-ord="'+k+'" class="'+(ord===k||(!keeps&&ord==='added'&&k==='date')?'on':'')+'">'+O[k]+'</button>').join('')}
 function simNote(list){if(ord!=='sim'||!list.length)return'';const n=list.filter(i=>EMB.map.has(i.id)).length;if(n>=list.length*0.8)return'';
  return'<li class="note" style="padding:8px 0">'+n+' of '+list.length+' songs have a description embedding, so the rest are grouped by artist only. <button data-a="embnow" style="margin-top:6px;width:100%">Compute embeddings now</button></li>'}
 function grouped(list,lim,rowFn,tag){const gs=groupList(list,ord);let out='',k=0;
@@ -1018,7 +1023,8 @@ function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(
  if(kf==='keep'&&list.length>=2)ex='<button class="pri" data-a="duel" style="flex-basis:100%">Duel: compare two at a time</button>'+ex;
  $('#kexp').innerHTML=ex;
  const acts=i=>kf==='hard'?'<a href="'+yurl(i.id)+'" target="_blank" rel="noopener" aria-label="Open on YouTube"><button tabindex="-1" class="ghost" style="width:40px;padding:0">'+ICON.out+'</button></a>'+B('revive','','Back to rotation'):B('hard','h','Hard keep')+B('revive','','Back to rotation')+B('drop','d','Drop');
- ordChips('#kord',!list.length);$('#klist').innerHTML=(list.length?simNote(list)+grouped(list,1e9,i=>row(i,acts(i)),'li'):'')||'<li class="empty"><b>Empty</b>'+(kf==='hard'?'Swipe a song up to hard keep it.':'Songs land here after '+S.settings.max+' plays.')+'</li>'}
+ const shown=ord==='added'?list.slice().sort((a,b)=>(b.added||0)-(a.added||0)):list;
+ ordChips('#kord',!list.length,true);$('#klist').innerHTML=(list.length?simNote(shown)+grouped(shown,1e9,i=>row(i,acts(i)),'li'):'')||'<li class="empty"><b>Empty</b>'+(kf==='hard'?'Swipe a song up to hard keep it.':'Songs land here after '+S.settings.max+' plays.')+'</li>'}
 function renderLocal(){const L=LOC.dirs||[],x=L.find(d=>d.id===LOC.sel);
  $('#kexp').innerHTML='<button class="pri" data-a="locadd" style="flex-basis:100%"'+(LOC.busy?' disabled':'')+'>'+ICON.plus+'Add music folder</button>'+
   '<div class="note" style="flex-basis:100%">'+(hasDirPicker()?'Crate remembers the folder; after a reload tap “Pick again to play” once to allow access.':'This browser can’t keep access to a folder (Brave on Android has no way to allow it), so after each reload or new session tap “Pick again to play” and choose the same folder.')+' Files of folders ready this session play as hard keeps in Settings → Mix in keeps. Crate only reads, nothing is changed on the phone.</div>';
@@ -1085,7 +1091,7 @@ document.addEventListener('click',async e=>{const ae=e.target.closest('[data-art
  if(a==='pick'){const d=disc.find(x=>x.id===id);if(d)d.pick=!d.pick;return renderDisc()}
  const list=exportKeeps(kf);
  if(a==='copy'){try{await navigator.clipboard.writeText(list.map(i=>i.t+' — '+yurl(i.id)).join('\n'));toast('Copied '+list.length+' links')}catch(err){toast('Copy was blocked by the browser')}}
- if(a==='csv')dl('crate-'+kf+'.csv','title,channel,url,plays,soft_keeps,date\n'+list.map(i=>[i.t,i.c,yurl(i.id),i.plays,i.soft,new Date(i.keptAt||i.retiredAt||i.added).toISOString()].map(csvq).join(',')).join('\n'),'text/csv');
+ if(a==='csv')dl('crate-'+kf+'.csv','title,channel,url,plays,soft_keeps,date\n'+list.map(i=>[i.t,i.c,yurl(i.id),i.plays,i.soft,new Date(keptTime(i)).toISOString()].map(csvq).join(',')).join('\n'),'text/csv');
  if(a==='json')dl('crate-'+kf+'.json',JSON.stringify(list,null,1),'application/json');
 });
 $('#tundo').onclick=()=>{if(view==='duel'&&duel)duelAct('undo');else doUndo()};$('#undo').onclick=doUndo;
