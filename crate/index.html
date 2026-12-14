@@ -125,6 +125,7 @@ ul.list{list-style:none;margin:0;padding:0}
 .arow>div{flex:1;min-width:0}.arow b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arow small{display:block;font-size:12px;color:var(--mute)}
 .atag{flex:none;font-size:11px;font-weight:700;color:var(--drop);border:1px solid var(--drop);border-radius:999px;padding:2px 8px}
 .abar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#3a3040;margin:5px 0 3px}.abar i{display:block;height:100%}
+.rt .st,.st{display:inline-block;white-space:nowrap;overflow:visible;font-weight:600;font-size:11px;line-height:16px;padding:0 6px;border-radius:8px;margin-right:6px;color:#17131a;background:var(--mute)}.rt .st-hard,.st-hard{background:var(--hard)}.rt .st-keep,.st-keep{background:var(--soft)}.rt .st-dropped,.st-dropped{background:var(--drop)}
 .ab-hard{background:var(--hard)}.ab-keep{background:var(--soft)}.ab-ignore{background:var(--mute)}.ab-dropped{background:var(--drop)}.ab-active{background:#5a4d63}
 .aleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin:6px 0}.aleg span{display:inline-flex;align-items:center;gap:5px}.aleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .astat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.astat div{background:#120f15;border-radius:10px;padding:8px}.astat b{display:block;font-size:20px}.astat small{font-size:12px;color:var(--mute)}
@@ -178,7 +179,7 @@ label.ck input{width:20px;height:20px;flex:none}
 </style>
 </head>
 <body>
-<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.33 · 2026-12-14</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1>Crate<span>.</span> <small id="ver" style="font:500 12px var(--sans);color:var(--mute);letter-spacing:0">v2.34 · 2026-12-14</small></h1><div id="hstat"></div><button class="ghost" id="gear" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main>
 <section class="view on" id="v-play">
   <div id="card">
@@ -300,7 +301,7 @@ label.ck input{width:20px;height:20px;flex:none}
     <div class="note">For playback with the screen off in Brave: Brave settings → Media → turn on background video playback.</div>
     <h3 style="margin-top:8px">Backup</h3>
     <div class="brow"><button id="bexp">Download backup</button><button id="bimp">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden></div>
-    <div class="note">Crate v2.33 · 2026-12-14</div>
+    <div class="note">Crate v2.34 · 2026-12-14</div>
     <div class="brow"><button id="wipe" style="color:var(--drop)">Erase everything</button></div>
   </div>
 </section>
@@ -977,7 +978,10 @@ function grouped(list,lim,rowFn,tag){const gs=groupList(list,ord);let out='',k=0
  for(const g of gs){if(k>=lim)break;if(g.label)out+='<'+tag+' class="gh"><span>'+esc(g.label)+'</span><span>'+g.items.length+'</span></'+tag+'>';for(const it of g.items){if(k++>=lim)break;out+=rowFn(it)}}
  return out}
 const isKeep=it=>it.status==='hard'||it.status==='keep';
-const row=(it,acts)=>'<li class="row" data-id="'+esc(it.id)+'">'+(isKeep(it)?'<button class="kpl" data-a="kplay" aria-label="Play this keep" title="Play this keep (it gets hotter)"><img loading="lazy" src="'+th(it.id,'default')+'" alt="">'+ICON.play+'</button>':'<img loading="lazy" src="'+th(it.id,'default')+'" alt="">')+'<div class="rt"><b>'+esc(it.t)+'</b><span class="ra-art" data-art title="Tap to set the artist">'+(it.a?'<i>'+esc(it.a)+'</i> · ':artNorm(artistName(it))!==artNorm(cleanName(it.c))?esc(artistName(it))+' · ':'')+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+(isKeep(it)&&it.h?' · <span class="hot'+(it.h<0?' cold':'')+'">'+hotTxt(it.h)+'</span>':'')+'</small></div><div class="ra">'+acts+'</div></li>';
+/* status tag for lists that mix statuses (Library → All, an artist's songs; v2.34). Backlog songs get none. Colours as in the artist outcome bar */
+const ST={hard:'Hard keep',keep:'Keep suggestion',ignore:'Undecided',dropped:'Dropped',bad:'Unplayable',split:'Split mix'};
+const stTag=it=>ST[it.status]?'<span class="st st-'+it.status+'">'+ST[it.status]+'</span>':'';
+const row=(it,acts,tag)=>'<li class="row" data-id="'+esc(it.id)+'">'+(isKeep(it)?'<button class="kpl" data-a="kplay" aria-label="Play this keep" title="Play this keep (it gets hotter)"><img loading="lazy" src="'+th(it.id,'default')+'" alt="">'+ICON.play+'</button>':'<img loading="lazy" src="'+th(it.id,'default')+'" alt="">')+'<div class="rt"><b>'+esc(it.t)+'</b><span class="ra-art" data-art title="Tap to set the artist">'+(it.a?'<i>'+esc(it.a)+'</i> · ':artNorm(artistName(it))!==artNorm(cleanName(it.c))?esc(artistName(it))+' · ':'')+esc(it.c)+'</span><div class="mini"><i style="width:'+Math.min(100,eff(it)/(+S.settings.max||10)*100)+'%"></i></div><small>'+(tag?stTag(it):'')+it.plays+' play'+(it.plays===1?'':'s')+(it.soft?' · '+it.soft+' soft keep':'')+(it.sdrop?' · '+it.sdrop+' soft drop':'')+(it.err?' · error '+esc(it.err):'')+(isKeep(it)&&it.h?' · <span class="hot'+(it.h<0?' cold':'')+'">'+hotTxt(it.h)+'</span>':'')+'</small></div><div class="ra">'+acts+'</div></li>';
 const B=(a,cls,label)=>'<button data-a="'+a+'" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+ICON[{playnow:'play',drop:'drop',hard:'hard',soft:'soft',revive:'back',unsplit:'back'}[a]]+'</button>';
 const LF={active:'Backlog',artists:'Artists',new:'New from subscriptions',round:'This round',keep:'Keep suggestions',ignore:'Undecided',bad:'Unplayable',split:'Split mixes',all:'All'};
 const isNewSub=i=>i.sub&&i.status==='active'&&!i.plays;
@@ -1001,7 +1005,7 @@ function renderArtists(list,q){const st=artistStats(),el=$('#llist');let a=st.fi
    (a.sug?'<div class="note" style="margin-top:10px;color:var(--drop)">Crate suggests dropping this artist: '+a.D+' drops against '+a.K+' keeps.</div>':'')+
    '<div class="brow"><button class="dz" data-a="artdrop" data-ak="'+esc(a.k)+'"'+(a.drop.length?'':' disabled')+'>'+ICON.drop+'Drop artist'+(a.drop.length?' ('+a.drop.length+')':'')+'</button></div>'+
    '<div class="note" style="margin-top:6px">'+(a.drop.length?'Drops their songs in the backlog and Undecided that have no soft keep. Keeps and soft-kept songs stay. Undoable.':'Nothing to drop: every song is kept, soft-kept or already dropped.')+'</div></li>'+
-   items.map(i=>row(i,libActs(i))).join('');return}
+   items.map(i=>row(i,libActs(i),1)).join('');return}
  aSel=null;
  let L=st;if(q)L=L.filter(x=>x.name.toLowerCase().includes(q));if(ahide)L=L.filter(x=>!allDropped(x));if(asort==='sug')L=L.filter(x=>x.sug);
  L.sort(asort==='az'?(x,y)=>x.name.localeCompare(y.name):asort==='songs'?(x,y)=>y.n-x.n||y.plays-x.plays:(x,y)=>y.plays-x.plays||x.dropped/x.n-y.dropped/y.n||y.n-x.n);
@@ -1016,7 +1020,7 @@ function renderLib(){renderSubs();const a=all();const cnt=k=>k==='artists'?new S
  const q=$('#lq').value.trim().toLowerCase();$('#lq').placeholder=lf==='artists'?'Search artist':'Search title or channel';if(lf==='artists')return renderArtists(a,q);let list=lf==='all'?a:lf==='new'?a.filter(isNewSub):lf==='round'?S.queue.filter(ok).map(id=>S.items[id]):a.filter(i=>i.status===lf);
  if(q)list=list.filter(i=>(i.t+' '+i.c).toLowerCase().includes(q));if(lf!=='round')list.sort((x,y)=>y.added-x.added);
  const acts=libActs;
- ordChips('#lord',lf==='round');$('#llist').innerHTML=(lf==='round'?list.slice(0,lmax).map(i=>row(i,acts(i))).join(''):simNote(list)+grouped(list,lmax,i=>row(i,acts(i)),'li'))+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
+ ordChips('#lord',lf==='round');$('#llist').innerHTML=(lf==='round'?list.slice(0,lmax).map(i=>row(i,acts(i))).join(''):simNote(list)+grouped(list,lmax,i=>row(i,acts(i),lf==='all'),'li'))+(list.length>lmax?'<li style="padding:12px 0"><button data-a="more" style="width:100%">Show more ('+(list.length-lmax)+')</button></li>':'')||'<li class="empty"><b>Nothing here</b>'+(lf==='active'?'Paste links above to fill your backlog.':'This bucket is empty.')+'</li>'}
 const KF={hard:'Hard keeps',keep:'Keep suggestions',ignore:'Undecided'};
 function renderKeeps(){const a=all();$('#kchips').innerHTML=Object.keys(KF).map(k=>'<button data-kf="'+k+'" class="'+(kf===k?'on':'')+'">'+KF[k]+' '+a.filter(i=>i.status===k).length+'</button>').join('')+'<button data-kf="local" class="'+(kf==='local'?'on':'')+'">Local'+(LOC.dirs?' '+LOC.dirs.length:'')+'</button>';
  if(!LOC.dirs){loadDirs().then(()=>{if(view==='keeps')renderKeeps()});if(kf==='local')return}

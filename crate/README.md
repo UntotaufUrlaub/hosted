@@ -109,6 +109,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
   - `newest`: the top of the uploads playlist
   - `views` / `random`: scan up to 1,000 uploads, read view counts (videos.list, 1 unit/50), filter **before** sorting
 - Filters: Backlog, New from subscriptions (sub songs never played), This round, Keep suggestions, Undecided, Unplayable, Split mixes, All.
+- **Status tags** (v2.34, user asked whether keeps and drops look the same in All): in **All** and in an artist's song list each row shows a small coloured tag before the play count: Hard keep (green), Keep suggestion (blue), Undecided (grey), Dropped (red), Unplayable and Split mix (grey); colours as in the artist outcome bar. Backlog songs get none. Single-status filters and the Keeps tab show no tag (`stTag()`, third argument of `row()`). The user declined fading dropped rows.
 
 ### Artists (Library → Artists, v2.22)
 - A chip in Library's filter row lists every artist (`artistKey`, shown as `artistName`; split originals left out, their parts count). Each row: songs, plays, a bar of how the songs ended up (hard keep, keep suggestion, undecided, dropped, in backlog) and the counts. Order chips: **Most played** (default; equal plays: the smaller share of dropped songs first, so artists with only drops come last among those with 0 plays; v2.24), **Most songs**, **A–Z**, **Drop suggested** (filter). The search box searches artist names here. In memory only (`aSel`, `asort`).
@@ -223,6 +224,7 @@ python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual 
 python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-drag by touch (phone emulation) and mouse, swipe still scrolls, tap still plays
 python3 crate/tests/test_leave.py     # a song that retired while playing leaves the round via strip tap, Previous and Play now too; active songs stay
 python3 crate/tests/test_keeporder.py  # Keeps order: Newest by when it became a keep (stale keptAt ignored), Added to Crate chip (Keeps only, remembered, Library shows Newest), Back to rotation clears keptAt, 360 px
+python3 crate/tests/test_statustag.py  # Library status tags: All and an artist's songs tagged, backlog untagged, none in single-status filters or Keeps, 360 px
 python3 crate/tests/test_keepmix.py    # mix in keeps: off by default, each slider step's ratio, not counted, greyed decisions, golden frame, drop, Previous, suggestion weight 0.1, 360 px settings
 python3 crate/tests/test_endtime.py    # song end time: chip in the second half, End song here, Undo, Ends at / clear, split parts, 360 px layout
 python3 crate/tests/test_subtop.py     # playlist 'only the first N': off by default, top N minus existing, climbers, clear/0, reload, 360 px
