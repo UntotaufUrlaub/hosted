@@ -98,6 +98,13 @@ with sync_playwright() as p:
     # artist drop with songs in the playing round
     pg.tap("nav [data-v=play]"); pg.evaluate("window.__speed=0"); pg.tap("#start"); pg.wait_for_timeout(500)
     q=S()["queue"]; cur=q[S()["pos"]]; key=pg.evaluate(f"__c.artistKey(__c.S().items['{cur}'])")
+    # in-round songs get their own segment in the artist bars (v2.35)
+    rs=pg.evaluate("(()=>{const q=new Set(__c.S().queue);return __c.artistStats().map(a=>({k:a.k,r:a.round,b:a.active,exp:a.items.filter(i=>i.status==='active'&&q.has(i.id)).length,bk:a.items.filter(i=>i.status==='active'&&!q.has(i.id)).length}))})()")
+    check(sum(x["r"] for x in rs)==len([x for x in q if S()["items"][x]["status"]=="active"]) and all(x["r"]==x["exp"] and x["b"]==x["bk"] for x in rs), f"active songs in the round count as 'in round', not 'in backlog' ({rs})")
+    pg.tap("nav [data-v=lib]"); pg.wait_for_timeout(200); pg.tap("[data-lf=artists]"); pg.wait_for_timeout(200)
+    check(pg.locator("#llist .abar .ab-round").count()>=1 and "in round" in pg.locator("#llist").inner_text(), "the artist list shows an in-round segment and count")
+    pg.locator("#lord").evaluate("e=>e.scrollIntoView()"); pg.wait_for_timeout(100); pg.screenshot(path=os.path.join(TMP,"crate_artists_round.png"))
+    pg.tap("nav [data-v=play]"); pg.wait_for_timeout(200)
     pg.evaluate(f"__c.dropArtist('{key}');__c.dropArtist('{key}')"); pg.wait_for_timeout(300); s=S()
     check(all(s["items"][x]["status"]=="active" for x in s["queue"]), "after dropping the playing song's artist the round only holds active songs")
     check(pg.evaluate("__yt.calls.at(-1).videoId")==s["queue"][s["pos"]], "and the next song plays")
