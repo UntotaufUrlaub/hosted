@@ -235,6 +235,14 @@ with sync_playwright() as p:
     pg.click("#next"); pg.wait_for_timeout(600)
     la=pg.evaluate("__c.lastAnn()")
     check(la.startswith("x ") and "1 soft drop" in la, "before the last play the announcement includes the status: "+la)
+    # v2.33: skipped before it counted, the final play is announced again when the song comes back
+    pg.wait_for_timeout(1500); fin=pg.evaluate("__c.S().queue[__c.S().pos]")
+    pg.evaluate("(()=>{const S=__c.S();S.settings.annText='y';const q=S.queue;S.items[q[(S.pos+1)%q.length]].plays=0;__c.save()})()")
+    pg.click("#next"); pg.wait_for_timeout(1500); pg.evaluate("(()=>{const S=__c.S();S.settings.annText='z';__c.save()})()")
+    pg.click("#prev"); pg.wait_for_timeout(1500)
+    la=pg.evaluate("__c.lastAnn()")
+    check(pg.evaluate("__c.lastAnn()")!="" and pg.evaluate("__c.S().queue[__c.S().pos]")==fin and pg.evaluate(f"__c.S().items['{fin}'].plays")==7 and la.startswith("z "), "skipped final play is announced again when the song comes back: "+la)
+    pg.evaluate("(()=>{const S=__c.S();S.settings.annText='x';__c.save()})()")
     pg.evaluate("(()=>{const S=__c.S();S.settings.announce=false;__c.save()})()"); pg.wait_for_timeout(1500)
     # ---- soft keep / soft drop during the last play, after it was counted (v2.25)
     def last_play(soft=0,sdrop=0):

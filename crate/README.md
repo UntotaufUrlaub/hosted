@@ -42,6 +42,7 @@ Sideways = final decisions, up/down = soft (mirrored on purpose). The transport 
   - The last play usually retires the song while it's still playing (it's counted after 30 s). A soft keep or soft drop during the rest of that play still decides where it goes (v2.25, `retiredNow`): Undecided → Keep suggestions on a soft keep, Undecided → dropped on a soft drop, auto-dropped → Keep suggestions on a soft keep (its Drops entry is removed; Undo brings it back). Before v2.25 it was only "noted" and the song stayed in Undecided.
   - Its slot in the round gets a new song as soon as you leave it, whichever way (`leaveCur()`): Next, tapping another song in the strip, Play now or Previous. Before v2.32 only Next did that, so a song left another way stayed grey in the strip until the next pass.
 - Before a song's **last** play (`eff + 1 ≥ max`), Crate plays a chime and speaks `annText` via the browser's `speechSynthesis` (the phone's TTS). German voice if the text looks German. Optional.
+  - It's announced again whenever the song comes back after something else played (v2.33, `annLast`): skip it before the play counts, and the next time it plays (later in the round, the next pass, Previous) the announcement comes again. Only a reload of the same song without anything in between (`annFor` = id + plays) stays silent. Before v2.33 a final play skipped before it counted was never announced again unless another song's final play had been announced in between.
   - If the song has soft keeps or soft drops, a status sentence follows the text (`annStatus()`), in German if the text looks German: e.g. "It has 2 soft keeps and 1 soft drop. Afterwards it goes to keep suggestions." or "It has 1 soft drop. Afterwards it gets dropped." Songs with neither get no extra sentence (they go to Undecided).
 - Preview plays (Discover) and duel plays are **never** counted.
 
@@ -218,7 +219,7 @@ In file order: state and `save`/`writeNow` → toast and undo (`snap`, `doUndo`)
 ### Tests
 ```bash
 pip install playwright          # Chrome/Chromium needed; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
-python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status, soft keep/drop during the last play
+python3 crate/tests/test_features.py   # rounds, Later, counting, split (manual + auto + undo), duel, softBack, swipes, New round, list order, split order, Play now twice, announcement status, re-announcing a skipped final play, soft keep/drop during the last play
 python3 crate/tests/test_reorder.py    # reorder the round: moveSlot, hold-and-drag by touch (phone emulation) and mouse, swipe still scrolls, tap still plays
 python3 crate/tests/test_leave.py     # a song that retired while playing leaves the round via strip tap, Previous and Play now too; active songs stay
 python3 crate/tests/test_keeporder.py  # Keeps order: Newest by when it became a keep (stale keptAt ignored), Added to Crate chip (Keeps only, remembered, Library shows Newest), Back to rotation clears keptAt, 360 px
