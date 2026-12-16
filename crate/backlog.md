@@ -43,6 +43,9 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
 - Sleep mode: play for a fixed time (sleep timer, e.g. 30 or 60 min), then stop. While it's on, a song's final play (the one that would reach `max` and retire it, README "Play counting and the play limit") isn't counted, since you may be asleep and can't soft keep or soft drop during it (v2.25 `retiredNow`) or hear the last-play announcement. The song stays in rotation and gets its final play later, awake.
   - Open: whether earlier (non-final) plays still count during sleep mode, or none do; stop right at the time or at the end of the current song (maybe fading out); whether to skip the chime and announcement while it's on; and whether sleep plays go into the weekly history (`Item.w`, README "Listening history") and the year review (item above).
   - Related: hotness for keep songs (item above), plays while asleep aren't deliberate, so they shouldn't heat or cool a song.
+- Manual splitting of long videos: split a mix into pieces by hand when there's no usable tracklist. Today splitting only works from timestamps in the description (`parseChapters()`, README "Long videos (mixes)"), so mixes with no timestamps, a tracklist only in the comments, or wrong timestamps can't be split.
+  - Idea: mark split points while listening (e.g. a "Split here" chip on the card, like "End song here" from v2.18) and/or type or paste timestamps by hand. Each piece then becomes a normal split part (`VIDEOID@start`, `s`/`e`), so rounds, mix order (`orderParts()`) and undo split work as they do now.
+  - Open: how pieces are named (typed names, "Song N", or the artist guessed per piece), whether you can fix or move a split point afterwards, and whether it also corrects an automatic split with bad timestamps.
 
 ## Done
 
