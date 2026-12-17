@@ -45,7 +45,9 @@ Ideas for potential features. Nothing here is decided or scheduled yet.
   - Related: hotness for keep songs (item above), plays while asleep aren't deliberate, so they shouldn't heat or cool a song.
 - Manual splitting of long videos: split a mix into pieces by hand when there's no usable tracklist. Today splitting only works from timestamps in the description (`parseChapters()`, README "Long videos (mixes)"), so mixes with no timestamps, a tracklist only in the comments, or wrong timestamps can't be split.
   - Idea: mark split points while listening (e.g. a "Split here" chip on the card, like "End song here" from v2.18) and/or type or paste timestamps by hand. Each piece then becomes a normal split part (`VIDEOID@start`, `s`/`e`), so rounds, mix order (`orderParts()`) and undo split work as they do now.
-  - Open: how pieces are named (typed names, "Song N", or the artist guessed per piece), whether you can fix or move a split point afterwards, and whether it also corrects an automatic split with bad timestamps.
+  - Numbering (agreed): pieces are numbered by position in the video, not by when you tapped. Splitting piece 2 makes it 2 and 3, and every later piece moves up one (`part`/`parts` rewritten on all parts of the video). Safe for the data: everything per song (plays, soft keeps/drops, status, hotness `h`, weekly history `w`, `mx`, embeddings) hangs on the item id `VIDEOID@start`, and `part`/`parts` are only shown ("Part 2 of 5"), so renumbering changes nothing stored.
+  - Data rule for a new split point inside a piece: the left half keeps the old id (same start), so it keeps all its plays, keeps and hotness, with `e` and `d` shortened; the right half is a new item `VIDEOID@<split second>` starting at 0 plays.
+  - Open: how pieces are named (typed names, "Song N", or the artist guessed per piece), whether you can fix or move a split point afterwards (moving a piece's start changes its id, so its data would have to be moved to the new id), and whether it also corrects an automatic split with bad timestamps.
 
 ## Done
 
