@@ -38,8 +38,9 @@ items={}
 for i in range(8):
     vid=f"vid{i:08d}"; items[vid]=dict(id=vid,t=f"Artist {i} - Song {i}",c=f"Chan{i}",cid="UC",d=200,added=1764000000000+i,plays=0,soft=0,status="active",src="link")
 items["vidPART0001@100"]=dict(id="vidPART0001@100",s=100,e=300,chap="Two",part=2,parts=3,t="Mix · Two",c="MixChan",cid="UC",d=200,added=1,plays=0,soft=0,status="active",src="split")
+# fixed round of whole songs: a random one could start with (or continue to) the split part, whose times are relative to the part
 state={"settings":{"key":"","round":5,"max":10,"bonus":2,"rotate":1,"countAfter":30,"minDur":60,"chLimit":200,"gArt":0,"gDesc":0,"resumeMin":5,"autoSplit":True,"pick":"newest","block":"cover","announce":False,"annText":"x","keepAlive":True,"lockCtl":False,"quota":{"day":"","used":0}},
- "items":items,"queue":[],"pos":0,"roundNo":1,"log":[],"subs":[]}
+ "items":items,"queue":[f"vid{i:08d}" for i in range(5)],"pos":0,"roundNo":1,"log":[],"subs":[]}
 fails=[]
 def check(c,m):
     print(("PASS " if c else "FAIL ")+m)
@@ -93,4 +94,4 @@ with sync_playwright() as p:
         check(pg.locator("[data-a=endclr]").inner_text().startswith("Ends at 1:45"), "part shows its end relative to the part start")
     check(not errs, "no page errors: "+"; ".join(errs[:3]))
     b.close()
-srv.terminate(); print("\nRESULT:","ALL PASSED" if not fails else f"{len(fails)} FAILED")
+srv.terminate(); print("\nRESULT:","ALL PASSED" if not fails else f"{len(fails)} FAILED"); sys.exit(1 if fails else 0)
